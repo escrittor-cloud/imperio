@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Vídeos – Império do Streaming</title>
@@ -51,10 +54,11 @@
   <div class="wrap">
     <h1>Catálogo de Séries</h1>
     <p class="sub">Produções originais Império do Streaming</p>
+    <p style="color:#9ca3af;font-size:0.9rem;margin-bottom:24px;">Assista também: <a href="https://www.youtube.com/@rede_ativa" target="_blank" rel="noopener" style="color:#fff;">YouTube @rede_ativa</a> • <a href="https://www.tiktok.com/@andr.rodrigues793" target="_blank" rel="noopener" style="color:#fff;">TikTok @andr.rodrigues793</a></p>
     <div id="grid" class="status">Carregando...</div>
   </div>
   <section class="ads-section" id="ads-section" style="display:none;">
-    <h3>PUBLICIDADE</h3>
+    <h3>PATROCÍNIO</h3>
     <div class="ads-grid" id="ads-grid"></div>
   </section>
 
@@ -62,6 +66,12 @@
   <div style="text-align: center; padding: 15px; color: #888; font-size: 13px; font-weight: bold; margin-bottom: 10px;">
     👁️ Visitantes: <span id="contador-visitas" style="color: #25D366;">...</span>
   </div>
+
+  <footer style="text-align:center;padding:20px;color:#888;font-size:0.9rem;border-top:1px solid #1f1f2e;">
+    <!-- Rede Ativa, produtora: só links, sem marca (04/12/2026) -->
+    <div style="margin-bottom:8px;">Siga a produtora: <a href="https://www.youtube.com/@rede_ativa" target="_blank" rel="noopener" style="color:#fff;">YouTube @rede_ativa</a> &nbsp;•&nbsp; <a href="https://www.tiktok.com/@andr.rodrigues793" target="_blank" rel="noopener" style="color:#fff;">TikTok @andr.rodrigues793</a></div>
+    <p>&copy; 2026 Império do Streaming. Todos os direitos reservados.</p>
+  </footer>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -74,6 +84,11 @@
       appId: "1:305282928509:web:5d2edc0b6238b1f50a4ad6"
     };
     function esc(s){ return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+    // CORREÇÃO 04/12/2026 — pôster quebrado: github.com/.../blob/... devolve HTML, não imagem.
+    function corrigirUrlPoster(u){ let s=String(u||"").trim(); if(!s) return ""; s=s.replace(/^https?:\/\/github\.com\//i,"https://raw.githubusercontent.com/").replace("/blob/","/"); return s; }
+    // CORREÇÃO 04/12/2026 — "Ficçao< Animaçao": limpa o texto que vem do Firestore.
+    function normalizarGeneros(g){ let t=String(g||"").replace(/</g," / ").replace(/>/g," ").replace(/\|/g," / "); t=t.replace(/Fic[çc]a?o/gi,"Ficção").replace(/Anima[çc]a?o/gi,"Animação").replace(/A[çc][aã]o/gi,"Ação"); t=t.replace(/\s*\/\s*/g," / ").replace(/\s+/g," ").trim(); return t||"—"; }
+
     async function load() {
       const grid = document.getElementById("grid");
       try {
@@ -91,7 +106,7 @@
               if (data[p + "exibir"] !== true) return;
               const imgs = [data[p+"img1"], data[p+"img2"], data[p+"img3"]].filter(Boolean);
               if (!imgs.length) return;
-              const link = data[p+"link"] || "#";
+              const link = (data[p+"link"] || "").trim();
               const title = data[p+"titulo"] || "";
               html += '<div class="ad-slot" title="'+String(title).replace(/"/g,'&quot;')+'"><a href="'+String(link).replace(/"/g,'&quot;')+'" target="_blank" rel="noopener"><img src="'+String(imgs[0]).replace(/"/g,'&quot;')+'" alt="" loading="lazy"></a></div>';
             });
@@ -117,10 +132,10 @@
         grid.className = "grid";
         grid.innerHTML = items.map(s => `
           <a class="card" href="/serie.html?id=${encodeURIComponent(s.id)}">
-            ${s.poster ? `<img src="${esc(s.poster)}" alt="">` : `<div style="aspect-ratio:2/3;background:#1a1a28;display:flex;align-items:center;justify-content:center;color:#555;">Sem poster</div>`}
+            ${corrigirUrlPoster(s.poster) ? `<img src="${esc(corrigirUrlPoster(s.poster))}" alt="" loading="lazy" onerror="this.onerror=null;this.style.display='none'">` : `<div style="aspect-ratio:2/3;background:#1a1a28;display:flex;align-items:center;justify-content:center;color:#555;">Sem poster</div>`}
             <div class="info">
               <h3>${esc(s.title || s.id)}</h3>
-              <p>${esc(s.year || "")} ${s.genres ? "· " + esc(s.genres) : ""}</p>
+              <p>${esc(s.year || "")} ${s.genres ? "· " + esc(normalizarGeneros(s.genres)) : ""}</p>
             </div>
           </a>
         `).join("");
@@ -129,6 +144,7 @@
         grid.innerHTML = "Erro ao carregar catálogo. <a href='/serie.html?id=super-stream' style='color:#8b5cf6'>Abrir Super Stream</a>";
       }
     }
+    setTimeout(() => { const g=document.getElementById("grid"); if(g && g.textContent.includes("Carregando")){ g.innerHTML='Está demorando para carregar. <a href="" style="color:#8b5cf6">Toque aqui para tentar novamente</a>.'; } }, 10000);
     load();
   </script>
   
@@ -153,10 +169,12 @@
       const ultimaVisita = localStorage.getItem('ultima_visita_imperio');
       const tempoDeEspera = 30 * 60 * 1000;
 
-      if (!ultimaVisita || (agora - parseInt(ultimaVisita)) > tempoDeEspera) {
+      // CORREÇÃO CONTADOR 04/12/2026: marca a visita no localStorage ANTES de
+          // gravar no Firestore, para duas páginas da mesma visita não contarem 2x.
+          if (!ultimaVisita || (agora - parseInt(ultimaVisita)) > tempoDeEspera) {
         try {
-          await setDoc(docRef, { visitas_totais: increment(1) }, { merge: true });
           localStorage.setItem('ultima_visita_imperio', agora.toString());
+          await setDoc(docRef, { visitas_totais: increment(1) }, { merge: true });
         } catch (erro) { console.error(erro); }
       }
       try {

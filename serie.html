@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Série – Império do Streaming</title>
@@ -91,7 +94,7 @@
   </div>
 
   <section class="ads-section" id="ads-section-serie" style="display:none;max-width:1100px;margin:0 auto 40px;padding:0 4%;">
-    <h3>PUBLICIDADE</h3>
+    <h3>PATROCÍNIO</h3>
     <div class="ads-grid-page" id="ads-grid-serie"></div>
   </section>
 
@@ -99,6 +102,12 @@
   <div style="text-align: center; padding: 15px; color: #888; font-size: 13px; font-weight: bold; margin-bottom: 20px;">
     👁️ Visitantes: <span id="contador-visitas" style="color: #25D366;">...</span>
   </div>
+
+  <footer style="text-align:center;padding:20px;color:#888;font-size:0.9rem;border-top:1px solid #1f1f2e;">
+    <!-- Rede Ativa, produtora: só links, sem marca (04/12/2026) -->
+    <div style="margin-bottom:8px;">Siga a produtora: <a href="https://www.youtube.com/@rede_ativa" target="_blank" rel="noopener" style="color:#fff;">YouTube @rede_ativa</a> &nbsp;•&nbsp; <a href="https://www.tiktok.com/@andr.rodrigues793" target="_blank" rel="noopener" style="color:#fff;">TikTok @andr.rodrigues793</a></div>
+    <p>&copy; 2026 Império do Streaming. Todos os direitos reservados.</p>
+  </footer>
 
   <div id="player-modal">
     <div class="player-box">
@@ -185,6 +194,11 @@
     }
 
     function esc(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    // CORREÇÃO 04/12/2026 — pôster quebrado: github.com/.../blob/... devolve HTML, não imagem.
+    function corrigirUrlPoster(u){ let s=String(u||"").trim(); if(!s) return ""; s=s.replace(/^https?:\/\/github\.com\//i,"https://raw.githubusercontent.com/").replace("/blob/","/"); return s; }
+    // CORREÇÃO 04/12/2026 — "Ficçao< Animaçao": limpa o texto que vem do Firestore.
+    function normalizarGeneros(g){ let t=String(g||"").replace(/</g," / ").replace(/>/g," ").replace(/\|/g," / "); t=t.replace(/Fic[çc]a?o/gi,"Ficção").replace(/Anima[çc]a?o/gi,"Animação").replace(/A[çc][aã]o/gi,"Ação"); t=t.replace(/\s*\/\s*/g," / ").replace(/\s+/g," ").trim(); return t||"—"; }
+
 
     function render() {
       const el = document.getElementById("content");
@@ -201,18 +215,18 @@
       if (activeSeason >= seasons.length) activeSeason = 0;
       const se = seasons[activeSeason];
       const eps = se.episodes || [];
-      const poster = serieData.poster || "";
+      const poster = corrigirUrlPoster(serieData.poster || "");
       const totalEps = seasons.reduce((n, s) => n + ((s.episodes || []).length), 0);
 
       el.innerHTML = `
         <div class="hero-row">
           <div>
             <div class="poster">
-              ${poster ? `<img src="${esc(poster)}" alt="${esc(serieData.title)}">` : `<div style="aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;color:#555;">Sem poster</div>`}
+              ${poster ? `<img src="${esc(poster)}" alt="${esc(serieData.title)}" loading="lazy" onerror="this.onerror=null;this.style.display='none'">` : `<div style="aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;color:#555;">Sem poster</div>`}
             </div>
             <div class="meta-side">
               <div class="meta-chip"><strong>📅 ANO</strong>${esc(serieData.year || "—")}</div>
-              <div class="meta-chip"><strong>🎬 GÊNEROS</strong>${esc(serieData.genres || "—")}</div>
+              <div class="meta-chip"><strong>🎬 GÊNEROS</strong>${esc(normalizarGeneros(serieData.genres))}</div>
               <div class="meta-chip"><strong>▶ EPISÓDIOS</strong>${totalEps}</div>
               <a class="btn-galeria" href="/galeria.html?id=${encodeURIComponent(serieId)}">🖼 Galeria de Imagens</a>
             </div>
@@ -223,9 +237,10 @@
               <span class="badge-serie">SÉRIE</span>
               <span>${esc(serieData.year || "")}</span>
               <span>•</span>
-              <span>${esc(serieData.genres || "")}</span>
+              <span>${esc(normalizarGeneros(serieData.genres))}</span>
             </div>
             <p class="synopsis">${esc(serieData.synopsis || "")}</p>
+            <div style="margin:0 0 22px;padding:12px 14px;background:#141422;border:1px solid #2a2a3a;border-radius:10px;font-size:0.9rem;color:#9ca3af;">Assista também: <a href="https://www.youtube.com/@rede_ativa" target="_blank" rel="noopener" style="color:#fff;">YouTube @rede_ativa</a> • <a href="https://www.tiktok.com/@andr.rodrigues793" target="_blank" rel="noopener" style="color:#fff;">TikTok @andr.rodrigues793</a></div>
             <div class="seasons">
               ${seasons.map((s, i) => `
                 <button type="button" class="season-pill ${i === activeSeason ? "active" : ""}" data-si="${i}">
@@ -239,7 +254,7 @@
               ${eps.length ? eps.map((ep, ei) => `
                 <div class="ep-card" data-si="${activeSeason}" data-ei="${ei}">
                   <div class="ep-play">▶</div>
-                  ${ep.thumb ? `<img class="ep-thumb" src="${esc(ep.thumb)}" alt="">` : `<div class="ep-thumb-ph">sem thumb</div>`}
+                  ${(ep.thumb || poster) ? `<img class="ep-thumb" src="${esc(corrigirUrlPoster(ep.thumb || poster))}" alt="" loading="lazy" onerror="this.onerror=null;this.style.display='none'">` : `<div class="ep-thumb-ph">${esc(ep.num || ("EP " + String(ei + 1).padStart(2, "0")))}</div>`}
                   <div class="ep-body">
                     <h3>${esc(ep.title || "Episódio")}</h3>
                     <p>${esc(ep.desc || "")}</p>
@@ -307,14 +322,15 @@
           if (data[p + "exibir"] !== true) return;
           const imgs = [data[p+"img1"], data[p+"img2"], data[p+"img3"]].filter(Boolean);
           if (!imgs.length) return;
-          const link = data[p+"link"] || "#";
+          const link = (data[p+"link"] || "").trim();
           const title = data[p+"titulo"] || "";
-          html += '<div class="ad-slot" title="'+esc(title)+'"><a href="'+esc(link)+'" target="_blank" rel="noopener"><img src="'+esc(imgs[0])+'" alt="'+esc(title)+'" loading="lazy"></a></div>';
+          html += link ? '<div class="ad-slot" title="'+esc(title)+'"><a href="'+esc(link)+'" target="_blank" rel="noopener"><img src="'+esc(imgs[0])+'" alt="'+esc(title)+'" loading="lazy"></a></div>' : '<div class="ad-slot" title="'+esc(title)+'"><img src="'+esc(imgs[0])+'" alt="'+esc(title)+'" loading="lazy"></div>';
         });
         if (html) { grid.innerHTML = html; section.style.display = "block"; }
       } catch (e) { console.warn(e); }
     }
 
+    setTimeout(() => { const c=document.getElementById("content"); if(c && c.textContent.includes("Carregando série")){ c.className="status error"; c.innerHTML='Está demorando para carregar. Verifique sua conexão e <a href="" style="color:#8b5cf6">toque aqui para tentar novamente</a>.'; } }, 10000);
     loadSerie().then(async data => {
       serieData = data;
       render();
@@ -353,10 +369,12 @@
       const ultimaVisita = localStorage.getItem('ultima_visita_imperio');
       const tempoDeEspera = 30 * 60 * 1000;
 
-      if (!ultimaVisita || (agora - parseInt(ultimaVisita)) > tempoDeEspera) {
+      // CORREÇÃO CONTADOR 04/12/2026: marca a visita no localStorage ANTES de
+          // gravar no Firestore, para duas páginas da mesma visita não contarem 2x.
+          if (!ultimaVisita || (agora - parseInt(ultimaVisita)) > tempoDeEspera) {
         try {
-          await setDoc(docRef, { visitas_totais: increment(1) }, { merge: true });
           localStorage.setItem('ultima_visita_imperio', agora.toString());
+          await setDoc(docRef, { visitas_totais: increment(1) }, { merge: true });
         } catch (erro) { console.error(erro); }
       }
       try {

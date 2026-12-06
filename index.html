@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
   <head>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Império do Streaming - Teste Grátis</title>
@@ -268,22 +271,22 @@
     </section>
     
     <section class="plans">
-      <div class="card" id="box-teste">
+      <div class="card" id="box-teste" data-plano="Teste Grátis – 4 horas (R$ 0)">
         <h3 id="card-teste-titulo">Teste Grátis</h3>
         <div class="price" id="card-teste-preco">R$ 0</div>
         <p id="card-teste-desc">Acesso total por 4 Horas</p>
       </div>
-      <div class="card featured" id="box-mensal">
+      <div class="card featured" id="box-mensal" data-plano="Mensal – 30 dias (R$ 25,00)">
         <h3 id="card-mensal-titulo">Plano Mensal</h3>
         <div class="price" id="card-mensal-preco">R$ 25,00</div>
         <p id="card-mensal-desc">Acesso por 30 dias</p>
       </div>
-      <div class="card" id="box-trimestral">
+      <div class="card" id="box-trimestral" data-plano="Trimestral – 90 dias (R$ 65,00)">
         <h3 id="card-trimestral-titulo">Plano Trimestral</h3>
         <div class="price" id="card-trimestral-preco">R$ 65,00</div>
         <p id="card-trimestral-desc">Acesso por 90 dias</p>
       </div>
-      <div class="card" id="box-anual">
+      <div class="card" id="box-anual" data-plano="Anual – 365 dias (R$ 240,00)">
         <h3 id="card-anual-titulo">Plano Anual</h3>
         <div class="price" id="card-anual-preco">R$ 240,00</div>
         <p id="card-anual-desc">Acesso por 365 dias</p>
@@ -302,13 +305,23 @@
     </section>
     
     <section class="ads-section" id="ads-section-top">
+      <p style="text-align:center;font-size:0.75rem;color:#888;letter-spacing:1px;margin-bottom:10px;">PATROCÍNIO</p>
       <div class="ads-grid" id="ads-grid-top"></div>
     </section>
     
     <section id="cadastro" class="form-section">
       <div class="form-panel">
-        <h2>Solicite seu Teste Grátis (4H)</h2>
+        <h2 id="form-titulo">Solicite seu teste ou plano</h2>
         <form id="testForm">
+          <div class="form-group">
+            <label>Plano desejado</label>
+            <select id="plano" required="">
+              <option value="Teste Grátis – 4 horas (R$ 0)">Teste Grátis – 4 horas (R$ 0)</option>
+              <option value="Mensal – 30 dias (R$ 25,00)">Mensal – 30 dias (R$ 25,00)</option>
+              <option value="Trimestral – 90 dias (R$ 65,00)">Trimestral – 90 dias (R$ 65,00)</option>
+              <option value="Anual – 365 dias (R$ 240,00)">Anual – 365 dias (R$ 240,00)</option>
+            </select>
+          </div>
           <div class="form-group">
             <label>Nome Completo</label>
             <input type="text" id="nome" required="" placeholder="Seu nome" />
@@ -361,6 +374,7 @@
             <input type="text" id="indicadoPor" placeholder="Nome do amigo que indicou" />
           </div>
           <button type="submit" id="btnSubmit" class="btn-cta" style="width: 100%;">SOLICITAR TESTE GRÁTIS</button>
+          <p class="nota-pos-envio" style="text-align:center;color:#aaa;font-size:0.85rem;margin-top:10px;">Depois de enviar, nosso consultor te chama no WhatsApp para enviar usuário, senha e o aplicativo.</p>
           <button type="button" id="btnFecharForm" style="width:100%;margin-top:10px;background:transparent;border:1px solid #444;color:#aaa;padding:10px;border-radius:6px;cursor:pointer;">Cancelar</button>
         </form>
       </div>
@@ -369,7 +383,7 @@
     <div id="sucesso-overlay">
       <div class="sucesso-box">
         <h3>✅ Teste solicitado</h3>
-        <p>Em breve nossa equipe entrará em contato com você.</p>
+        <p>Depois de enviar, nosso consultor te chama no WhatsApp para enviar usuário, senha e o aplicativo ideal para seu dispositivo.</p>
         <button type="button" class="btn-cta" id="btnOkSucesso">OK</button>
       </div>
     </div>
@@ -408,6 +422,7 @@
     </section>
     
     <section class="ads-section" id="ads-section-bottom">
+      <p style="text-align:center;font-size:0.75rem;color:#888;letter-spacing:1px;margin-bottom:10px;">PATROCÍNIO</p>
       <div class="ads-grid" id="ads-grid-bottom"></div>
     </section>
     
@@ -419,6 +434,8 @@
         <a class="social-btn galeria" href="/galeria.html?id=super-stream" title="Galeria Super Stream">Galeria</a>
       </div>
       
+      <!-- Rede Ativa, produtora: só links, sem marca (04/12/2026) -->
+      <div class="rede-ativa-links" style="text-align:center;padding:12px 20px 4px;color:#aaa;font-size:0.9rem;">Siga a produtora: <a href="https://www.youtube.com/@rede_ativa" target="_blank" rel="noopener" style="color:#fff;">YouTube @rede_ativa</a> &nbsp;•&nbsp; <a href="https://www.tiktok.com/@andr.rodrigues793" target="_blank" rel="noopener" style="color:#fff;">TikTok @andr.rodrigues793</a></div>
       <!-- CONTADOR DE VISITAS -->
       <div style="text-align: center; padding: 15px; color: #888; font-size: 13px; font-weight: bold;">
         👁️ Visitantes: <span id="contador-visitas" style="color: #25D366;">...</span>
@@ -463,10 +480,12 @@
           const tempoDeEspera = 30 * 60 * 1000; // 30 minutos
 
           // 1. Regista a visita se passou o tempo de espera
+          // CORREÇÃO CONTADOR 04/12/2026: marca a visita no localStorage ANTES de
+          // gravar no Firestore, para duas páginas da mesma visita não contarem 2x.
           if (!ultimaVisita || (agora - parseInt(ultimaVisita)) > tempoDeEspera) {
             try {
-              await setDoc(docRef, { visitas_totais: increment(1) }, { merge: true });
               localStorage.setItem('ultima_visita_imperio', agora.toString());
+              await setDoc(docRef, { visitas_totais: increment(1) }, { merge: true });
             } catch (erro) {
               console.error("Erro ao registar visita:", erro);
             }
@@ -633,14 +652,14 @@
         });
 
         const NOTIFY = {
-            telegramBotToken: '8900229363:AAG78R4n77yrUiDTU6chlbfSmku3ZmP0V2g',
+            telegramBotToken: '8900229363:AAFqCxuVDoT-VaCdkZOQ3hPmyY6k8nWPoUM',
             telegramChatId: '6364588933'
         };
 
         async function notificarNovoTeste(dados) {
             if (!NOTIFY.telegramBotToken || !NOTIFY.telegramChatId) return;
             const msg =
-                '🔔 Novo pedido de TESTE — Império do Streaming\n\n' +
+                '🔔 Novo pedido — Império do Streaming\n\n' + '📦 Plano: ' + (dados.plano || '-') + '\n' +
                 '👤 Nome: ' + (dados.nome || '-') + '\n' +
                 '📱 WhatsApp: ' + (dados.whatsapp || '-') +
                 (dados.tambemTelegram ? ' (também Telegram)' : '') + '\n' +
@@ -668,6 +687,23 @@
             }
         }
 
+
+        // CORREÇÃO FORMULÁRIO 04/12/2026: plano desejado. O card clicado preenche o campo.
+        function selecionarPlano(valor) {
+            const sel = document.getElementById('plano');
+            if (sel && valor) sel.value = valor;
+            atualizarBotaoPlano();
+        }
+        function atualizarBotaoPlano() {
+            const sel = document.getElementById('plano');
+            const btn = document.getElementById('btnSubmit');
+            if (!sel || !btn) return;
+            const ehTeste = sel.value.indexOf('Teste Grátis') === 0;
+            btn.innerText = ehTeste ? "SOLICITAR TESTE GRÁTIS" : "SOLICITAR PLANO";
+        }
+        const planoSel = document.getElementById('plano');
+        if (planoSel) planoSel.addEventListener('change', atualizarBotaoPlano);
+
         function abrirFormulario() {
             const sec = document.getElementById('cadastro');
             if (!sec) return;
@@ -694,11 +730,13 @@
         document.querySelectorAll('a.btn-cta[href="#cadastro"]').forEach(function(a) {
             a.addEventListener('click', function(e) {
                 e.preventDefault();
+                selecionarPlano('Teste Grátis – 4 horas (R$ 0)');
                 abrirFormulario();
             });
         });
         document.querySelectorAll('.plans .card').forEach(function(card) {
             card.addEventListener('click', function() {
+                selecionarPlano(card.getAttribute('data-plano') || 'Teste Grátis – 4 horas (R$ 0)');
                 abrirFormulario();
             });
         });
@@ -739,6 +777,7 @@
             const origemVal = document.getElementById('origem').value;
             const amigoVal = (document.getElementById('indicadoPor').value || '').trim();
             const dados = {
+                plano: (document.getElementById('plano')?.value || 'Teste Grátis – 4 horas (R$ 0)'),
                 nome: document.getElementById('nome').value,
                 email: document.getElementById('email').value,
                 whatsapp: document.getElementById('whatsapp').value,
@@ -760,7 +799,7 @@
                 alert('Ocorreu um erro ao registrar sua solicitação. Tente novamente.');
             } finally {
                 btn.disabled = false;
-                btn.innerText = "SOLICITAR TESTE GRÁTIS";
+                atualizarBotaoPlano();
             }
         });
     </script>

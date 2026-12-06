@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Galeria de Imagens - Império do Streaming</title>
@@ -44,13 +47,13 @@
 </head>
 <body>
   <header class="header-nav">
-    <a href="indexnew.html" class="logo">Império do Streaming</a>
+    <a href="/" class="logo">Império do Streaming</a>
     <div class="nav-links">
-      <a href="indexnew.html" class="nav-btn btn-home">Home</a>
-      <a href="#" class="nav-btn btn-fb">Facebook</a>
-      <a href="#" class="nav-btn btn-whats">WhatsApp</a>
-      <a href="#" class="nav-btn btn-test">Testar Agora</a>
-      <a href="#" class="nav-btn btn-videos">Vídeos</a>
+      <a href="/" class="nav-btn btn-home">Home</a>
+      <a href="https://www.facebook.com/imperiodostreaming" target="_blank" rel="noopener" class="nav-btn btn-fb">Facebook</a>
+      <a href="https://wa.me/5547988307184?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20saber%20mais." target="_blank" rel="noopener" class="nav-btn btn-whats">WhatsApp</a>
+      <a href="/#cadastro" class="nav-btn btn-test">Testar Agora</a>
+      <a href="/vlog.html" class="nav-btn btn-videos">Vídeos</a>
       <a href="galeria.html" class="nav-btn btn-galeria">Galeria</a>
     </div>
   </header>
@@ -75,6 +78,7 @@
     <div style="text-align: center; padding: 15px; color: #888; font-size: 13px; font-weight: bold;">
       👁️ Visitantes: <span id="contador-visitas" style="color: #25D366;">...</span>
     </div>
+    <div style="text-align:center;padding:12px 20px 4px;color:#aaa;font-size:0.9rem;">Siga a produtora: <a href="https://www.youtube.com/@rede_ativa" target="_blank" rel="noopener" style="color:#fff;">YouTube @rede_ativa</a> &nbsp;•&nbsp; <a href="https://www.tiktok.com/@andr.rodrigues793" target="_blank" rel="noopener" style="color:#fff;">TikTok @andr.rodrigues793</a></div>
     <p>&copy; 2026 Império do Streaming. Todos os direitos reservados.</p>
   </footer>
 
@@ -90,6 +94,12 @@
     const firebaseConfig = { projectId: "imperio-25340", authDomain: "imperio-25340.firebaseapp.com" };
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+
+
+    // CORREÇÃO FILTROS 04/12/2026: "MAKING-OFF" e "Making of" são o mesmo filtro.
+    // Normaliza acento, hífen e "off"->"of" antes de comparar e de exibir.
+    function normCat(c){ return String(c||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[-_]+/g," ").replace(/\s+/g," ").trim().replace(/^making off$/,"making of"); }
+    function rotuloCat(c){ const n=normCat(c); if(n==="making of") return "Making of"; if(n==="heroi") return "Herói"; if(n==="viloes") return "Vilões"; if(n==="posters") return "Posters"; if(n==="tirinhas") return "Tirinhas"; if(n==="personagens") return "Personagens"; return String(c||"").trim(); }
 
     let todasImagens = [];
 
@@ -153,7 +163,7 @@
         card.onclick = () => abrirModal(img.url);
 
         const catsExibir = (img.categorias || []).filter(c => c.toLowerCase() !== 'todos');
-        const catTexto = catsExibir.length > 0 ? catsExibir.join(' • ') : 'Geral';
+        const catTexto = catsExibir.length > 0 ? catsExibir.map(rotuloCat).join(' • ') : 'Geral';
 
         card.innerHTML = `
           <div class="card-img-wrap">
@@ -177,7 +187,7 @@
       } else {
         const filtradas = todasImagens.filter(item => {
           if (!item.categorias) return false;
-          return item.categorias.some(c => c.toLowerCase() === cat.toLowerCase());
+          return item.categorias.some(c => normCat(c) === normCat(cat));
         });
         renderizarImagens(filtradas);
       }
@@ -191,6 +201,7 @@
       document.getElementById("imageModal").classList.remove("active");
     };
 
+    setTimeout(() => { const g=document.getElementById("galleryGrid"); if(g && g.textContent.includes("Carregando galeria")){ g.innerHTML="<p style='text-align:center; grid-column:1/-1; color:#e50914;'>Está demorando para carregar. Verifique sua conexão e recarregue a página.</p>"; } }, 10000);
     carregarGaleria();
   </script>
 
@@ -215,10 +226,12 @@
       const ultimaVisita = localStorage.getItem('ultima_visita_imperio');
       const tempoDeEspera = 30 * 60 * 1000;
 
-      if (!ultimaVisita || (agora - parseInt(ultimaVisita)) > tempoDeEspera) {
+      // CORREÇÃO CONTADOR 04/12/2026: marca a visita no localStorage ANTES de
+          // gravar no Firestore, para duas páginas da mesma visita não contarem 2x.
+          if (!ultimaVisita || (agora - parseInt(ultimaVisita)) > tempoDeEspera) {
         try {
-          await setDoc(docRef, { visitas_totais: increment(1) }, { merge: true });
           localStorage.setItem('ultima_visita_imperio', agora.toString());
+          await setDoc(docRef, { visitas_totais: increment(1) }, { merge: true });
         } catch (erro) { console.error(erro); }
       }
       try {
