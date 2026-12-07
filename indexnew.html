@@ -302,7 +302,7 @@
                     <input type="text" id="indicadoPor" placeholder="Nome do amigo que indicou">
                 </div>
                 <button type="submit" id="btnSubmit" class="btn-cta" style="width: 100%;">SOLICITAR TESTE GRÁTIS</button>
-          <p class="nota-pos-envio" style="text-align:center;color:#aaa;font-size:0.85rem;margin-top:10px;">Depois de enviar, nosso consultor te chama no WhatsApp para enviar usuário, senha e o aplicativo.</p>
+          <p class="nota-pos-envio" style="text-align:center;color:#aaa;font-size:0.85rem;margin-top:10px;">Teste grátis: usuário e senha aparecem na tela logo após enviar. Plano pago: nosso consultor te chama no WhatsApp.</p>
                 <button type="button" id="btnFecharForm" style="width:100%;margin-top:10px;background:transparent;border:1px solid #444;color:#aaa;padding:10px;border-radius:6px;cursor:pointer;">Cancelar</button>
             </form>
         </div>
@@ -310,16 +310,52 @@
 
     <div id="sucesso-overlay">
         <div class="sucesso-box">
-            <h3>✅ Teste solicitado</h3>
-            <p>Depois de enviar, nosso consultor te chama no WhatsApp para enviar usuário, senha e o aplicativo ideal para seu dispositivo.</p>
+            <h3 id="sucesso-titulo">✅ Pedido enviado!</h3>
+            <p id="sucesso-texto">Seu pedido foi enviado. O André vai te chamar no WhatsApp.</p>
+            <div id="dados-teste" style="display:none;text-align:left;background:#111;border:1px solid #333;border-radius:10px;padding:14px;margin-bottom:18px;">
+              <p style="margin:0 0 8px;color:#fff;font-size:0.95rem;"><strong>Usuário:</strong> <span id="dt-usuario"></span> <button type="button" class="btn-copiar" data-alvo="dt-usuario" style="float:right;background:#222;border:1px solid #555;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">Copiar</button></p>
+              <p style="margin:0 0 8px;color:#fff;font-size:0.95rem;"><strong>Senha:</strong> <span id="dt-senha"></span> <button type="button" class="btn-copiar" data-alvo="dt-senha" style="float:right;background:#222;border:1px solid #555;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">Copiar</button></p>
+              <p style="margin:0 0 8px;color:#bbb;font-size:0.9rem;"><strong>Servidor:</strong> <span id="dt-servidor"></span></p>
+              <p style="margin:0;color:#bbb;font-size:0.9rem;"><strong>Válido até:</strong> <span id="dt-vencimento"></span></p>
+            </div>
+
+            <div id="resumo-pedido" style="display:none;text-align:left;background:#111;border:1px solid #333;border-radius:10px;padding:14px;margin-bottom:18px;">
+                <p style="margin:0 0 8px;color:#fff;font-size:0.95rem;"><strong>Plano:</strong> <span id="rp-plano"></span></p>
+                <p style="margin:0 0 8px;color:#fff;font-size:0.95rem;"><strong>Nome:</strong> <span id="rp-nome"></span></p>
+                <p style="margin:0;color:#fff;font-size:0.95rem;"><strong>WhatsApp:</strong> <span id="rp-whatsapp"></span></p>
+            </div>
+            <a id="btnWhatsAppSucesso" class="btn-cta" href="https://wa.me/5547988307184" rel="noopener" target="_blank" style="display:block;background:#25D366;margin-bottom:10px;">Chamar no WhatsApp agora</a>
+            <button type="button" class="btn-cta" id="btnCopiarPedido" style="width:100%;background:#222;border:1px solid #555;margin-bottom:10px;">Copiar pedido</button>
             <button type="button" class="btn-cta" id="btnOkSucesso">OK</button>
         </div>
+    </div>
+
+    <style>#ja-testou-overlay.show{display:flex;}</style>
+    <div id="ja-testou-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.75);align-items:center;justify-content:center;padding:20px;">
+      <div style="background:#1a1a1a;border:1px solid #e50914;border-radius:14px;padding:28px 24px;max-width:460px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(229,9,20,0.25);max-height:90vh;overflow-y:auto;">
+        <h3 style="color:#fff;margin-bottom:12px;font-size:1.35rem;">Você já recebeu seu teste</h3>
+        <p style="color:#bbb;line-height:1.5;margin-bottom:16px;">Você já recebeu seu teste, deseja ativar seu plano agora?</p>
+        <p id="jt-info" style="color:#888;line-height:1.5;margin-bottom:16px;font-size:0.9rem;"></p>
+        <div style="text-align:left;background:#111;border:1px solid #333;border-radius:10px;padding:14px;margin-bottom:18px;">
+          <p style="margin:0 0 8px;color:#fff;font-size:0.95rem;"><strong>Usuário:</strong> <span id="jt-usuario"></span> <button type="button" class="btn-copiar" data-alvo="jt-usuario" style="float:right;background:#222;border:1px solid #555;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">Copiar</button></p>
+          <p style="margin:0 0 8px;color:#fff;font-size:0.95rem;"><strong>Senha:</strong> <span id="jt-senha"></span> <button type="button" class="btn-copiar" data-alvo="jt-senha" style="float:right;background:#222;border:1px solid #555;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">Copiar</button></p>
+          <p style="margin:0;color:#bbb;font-size:0.9rem;"><strong>Válido até:</strong> <span id="jt-vencimento"></span></p>
+        </div>
+
+        <div style="text-align:left;">
+          <div style="display:flex;justify-content:space-between;align-items:center;background:#111;border:1px solid #333;border-radius:10px;padding:10px 12px;margin-bottom:10px;"><span style="color:#fff;"><strong>Teste Grátis</strong><br><small style="color:#aaa;">4 horas — R$ 0</small></span><button type="button" disabled style="background:#333;border:1px solid #444;color:#888;border-radius:6px;padding:8px 14px;">Já usado</button></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;background:#111;border:1px solid #333;border-radius:10px;padding:10px 12px;margin-bottom:10px;"><span style="color:#fff;"><strong>Mensal</strong><br><small style="color:#aaa;">30 dias — R$ 25,00</small></span><button type="button" class="btn-solicitar-plano btn-cta" data-plano="Mensal – 30 dias (R$ 25,00)" style="padding:8px 14px;">Solicitar</button></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;background:#111;border:1px solid #333;border-radius:10px;padding:10px 12px;margin-bottom:10px;"><span style="color:#fff;"><strong>Trimestral</strong><br><small style="color:#aaa;">90 dias — R$ 65,00</small></span><button type="button" class="btn-solicitar-plano btn-cta" data-plano="Trimestral – 90 dias (R$ 65,00)" style="padding:8px 14px;">Solicitar</button></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;background:#111;border:1px solid #333;border-radius:10px;padding:10px 12px;margin-bottom:14px;"><span style="color:#fff;"><strong>Anual</strong><br><small style="color:#aaa;">365 dias — R$ 240,00</small></span><button type="button" class="btn-solicitar-plano btn-cta" data-plano="Anual – 365 dias (R$ 240,00)" style="padding:8px 14px;">Solicitar</button></div>
+        </div>
+        <button type="button" id="btnFecharJaTestou" style="width:100%;background:transparent;border:1px solid #444;color:#aaa;padding:10px;border-radius:6px;cursor:pointer;">Agora não</button>
+      </div>
     </div>
 
     <section class="installation">
         <h3>Como Instalar após o Cadastro:</h3>
         <ol>
-            <li>Após preencher o formulário, aguarde o contato do nosso consultor via WhatsApp.</li>
+            <li>Após preencher o formulário, o teste grátis já aparece na tela com usuário e senha; no plano pago, aguarde o contato do consultor via WhatsApp.</li>
             <li>Nossa equipe enviará os dados de acesso (Usuário e Senha) e o aplicativo ideal para seu dispositivo.</li>
             <li>Baixe o aplicativo indicado (ex: XCIPTV, IPTV Smarters Pro ou Web Player).</li>
             <li>Insira os dados recebidos e aproveite seus 30.000+ conteúdos por 4 horas!</li>
@@ -589,18 +625,164 @@
             if (!hasPanelImg && _siteImgsFallback.length) { renderPanelImages({}); }
         });
 
-        const NOTIFY = { telegramBotToken: '8900229363:AAFqCxuVDoT-VaCdkZOQ3hPmyY6k8nWPoUM', telegramChatId: '6364588933' };
 
-        async function notificarNovoTeste(dados) {
-            if (!NOTIFY.telegramBotToken || !NOTIFY.telegramChatId) return;
-            const msg = '🔔 Novo pedido — Império do Streaming\n\n' + '📦 Plano: ' + (dados.plano || '-') + '\n' + '👤 Nome: ' + (dados.nome || '-') + '\n' + '📱 WhatsApp: ' + (dados.whatsapp || '-') + (dados.tambemTelegram ? ' (também Telegram)' : '') + '\n' + '📧 E-mail: ' + (dados.email || '-') + '\n' + '🏙️ Cidade: ' + (dados.cidade || '-') + '\n' + '📺 Dispositivo: ' + (dados.dispositivo || '-') + (dados.marca ? ' (' + dados.marca + ')' : '') + '\n' + '🔎 Origem: ' + (dados.origem || '-') + (dados.indicadoPor ? ' (' + dados.indicadoPor + ')' : '') + '\n\nAdmin: https://imperio-25340.web.app/admin.html';
-            try {
-                const tgUrl = 'https://api.telegram.org/bot' + NOTIFY.telegramBotToken + '/sendMessage';
-                const resp = await fetch(tgUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: NOTIFY.telegramChatId, text: msg, disable_web_page_preview: true }) });
-                if (!resp.ok) console.warn('Telegram erro:', resp.status, await resp.text());
-            } catch (e) { console.warn('Telegram:', e); }
+
+
+        // ===== AUTOMAÇÃO COM WORKER GRATUITO (Cloudflare) 07/12/2026 =====
+        // Sem Blaze, sem BotBot, sem Firebase Functions. O formulário chama
+        // o Worker (WORKER_URL), que gera o teste no PainelMaster, aplica a
+        // regra de 1 teste por WhatsApp/e-mail (KV) e avisa no Telegram.
+        // Nenhum segredo fica neste HTML: o link do PainelMaster e o token
+        // do Telegram são segredos do Worker. TROCAR a URL abaixo pela URL
+        // real do Worker depois do deploy (ver LEIA-ME-worker-gratis.md).
+        const WORKER_URL = 'https://imperio-teste-gratis.escrittor.workers.dev/solicitar-teste';
+        const WHATSAPP_NUMERO = '5547988307184';
+
+        let ultimosDados = null;
+        let ultimoLeadTesteId = null;
+        let ultimoResumoPedido = '';
+
+        function normalizarWhatsApp(v) { return String(v || '').replace(/\D/g, ''); }
+        function normalizarEmail(v) { return String(v || '').trim().toLowerCase(); }
+        function ehTesteGratis(plano) { return String(plano || '').indexOf('Teste Grátis') === 0; }
+
+        // Chama o Worker. Se ele estiver fora do ar ou sem os segredos,
+        // devolve { manual: true } e o site cai para o fluxo manual: o
+        // pedido é salvo no Firestore e o André vê no admin (sem o aviso
+        // no Telegram, que também vai pelo Worker — ver o LEIA-ME).
+        async function chamarWorker(dados) {
+            const resp = await fetch(WORKER_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados),
+            });
+            return resp.json();
         }
 
+
+        function montarTextoWhatsApp(dados) {
+            const linhas = [
+                'Olá! Vim pelo site Império do Streaming.',
+                'Solicitei: ' + (dados.plano || '-'),
+                'Nome: ' + (dados.nome || '-'),
+                'Meu WhatsApp: ' + (dados.whatsapp || '-'),
+                'Cidade: ' + (dados.cidade || '-'),
+                'Dispositivo: ' + (dados.dispositivo || '-')
+            ];
+            return 'https://wa.me/' + WHATSAPP_NUMERO + '?text=' + encodeURIComponent(linhas.join('\n'));
+        }
+
+        function montarResumoPedido(dados) {
+            return [
+                'Pedido — Império do Streaming',
+                'Plano: ' + (dados.plano || '-'),
+                'Nome: ' + (dados.nome || '-'),
+                'WhatsApp: ' + (dados.whatsapp || '-'),
+                'E-mail: ' + (dados.email || '-'),
+                'Cidade: ' + (dados.cidade || '-'),
+                'Dispositivo: ' + (dados.dispositivo || '-') + (dados.marca ? ' (' + dados.marca + ')' : ''),
+                'Origem: ' + (dados.origem || '-')
+            ].join('\n');
+        }
+
+        function copiarTexto(texto, btn) {
+            function ok() {
+                if (!btn) return;
+                const original = btn.innerText;
+                btn.innerText = 'Copiado!';
+                setTimeout(function() { btn.innerText = original; }, 1500);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(texto).then(ok).catch(function() { alert(texto); });
+            } else { alert(texto); }
+        }
+
+        function copiarDado(idSpan, btn) {
+            const el = document.getElementById(idSpan);
+            if (!el) return;
+            const txt = el.textContent || '';
+            function ok() {
+                if (!btn) return;
+                const original = btn.innerText;
+                btn.innerText = 'Copiado!';
+                setTimeout(function() { btn.innerText = original; }, 1500);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).then(ok).catch(function() { alert('Copie manualmente: ' + txt); });
+            } else { alert('Copie manualmente: ' + txt); }
+        }
+        function preencherTeste(prefixo, teste) {
+            if (!teste) return;
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || '-'; };
+            set(prefixo + '-usuario', teste.usuario);
+            set(prefixo + '-senha', teste.senha);
+            set(prefixo + '-servidor', teste.dns);
+            set(prefixo + '-vencimento', teste.vencimento);
+        }
+        function mostrarSucessoComTeste(teste, dados) {
+            fecharFormulario();
+            const form = document.getElementById('testForm');
+            if (form) form.reset();
+            const ga = document.getElementById('grupo-amigo');
+            const gm = document.getElementById('grupo-marca');
+            if (ga) ga.style.display = 'none';
+            if (gm) gm.style.display = 'none';
+            const t = document.getElementById('sucesso-titulo');
+            if (t) t.textContent = '✅ Seu teste foi gerado';
+            const p = document.getElementById('sucesso-texto');
+            if (p) p.textContent = 'Seu teste de 4 horas já está ativo. Guarde estes dados e use no aplicativo ideal para seu dispositivo.';
+            if (dados) {
+                ultimoResumoPedido = montarResumoPedido(dados);
+                const resumo = document.getElementById('resumo-pedido');
+                if (resumo) {
+                    resumo.style.display = 'block';
+                    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || '-'; };
+                    set('rp-plano', dados.plano);
+                    set('rp-nome', dados.nome);
+                    set('rp-whatsapp', dados.whatsapp);
+                }
+                const wa = document.getElementById('btnWhatsAppSucesso');
+                if (wa) wa.href = montarTextoWhatsApp(dados);
+            }
+            preencherTeste('dt', teste);
+            const dt = document.getElementById('dados-teste');
+            if (dt) dt.style.display = 'block';
+            const ov = document.getElementById('sucesso-overlay');
+            if (ov) ov.classList.add('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function mostrarJaTestou(teste) {
+            const info = document.getElementById('jt-info');
+            if (info) info.textContent = 'Você já recebeu um teste grátis com este WhatsApp/e-mail. Estes são os dados do seu teste:';
+            preencherTeste('jt', teste);
+            const ov = document.getElementById('ja-testou-overlay');
+            if (ov) ov.classList.add('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function solicitarPlanoPago(plano) {
+            if (!ultimosDados) return;
+            const btn = document.querySelector('.btn-solicitar-plano[data-plano="' + plano + '"]');
+            if (btn) { btn.disabled = true; btn.innerText = 'Enviando...'; }
+            const dados = Object.assign({}, ultimosDados, {
+                plano: plano,
+                upgradeDe: ultimoLeadTesteId || ''
+            });
+            try {
+                // Plano pago: o Worker só avisa no Telegram (não gera teste).
+                try { await chamarWorker(dados); } catch (wErr) { console.warn('Worker indisponível, pedido salvo sem aviso no Telegram:', wErr); }
+                dados.status = 'solicitacao';
+                dados.criadoEm = serverTimestamp();
+                await addDoc(collection(db, 'leads'), dados);
+                const ov = document.getElementById('ja-testou-overlay');
+                if (ov) ov.classList.remove('show');
+                mostrarSucesso(dados);
+            } catch (err) {
+                console.error('Erro ao solicitar plano:', err);
+                alert('Ocorreu um erro ao registrar sua solicitação. Tente novamente.');
+                if (btn) { btn.disabled = false; btn.innerText = 'Solicitar'; }
+            }
+        }
 
         // CORREÇÃO FORMULÁRIO 04/12/2026: plano desejado. O card clicado preenche o campo.
         function selecionarPlano(valor) {
@@ -620,7 +802,38 @@
 
         function abrirFormulario() { const sec = document.getElementById('cadastro'); if (!sec) return; sec.classList.add('form-aberto'); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
         function fecharFormulario() { const sec = document.getElementById('cadastro'); if (sec) sec.classList.remove('form-aberto'); }
-        function mostrarSucesso() { fecharFormulario(); const form = document.getElementById('testForm'); if (form) form.reset(); const ga = document.getElementById('grupo-amigo'); const gm = document.getElementById('grupo-marca'); if (ga) ga.style.display = 'none'; if (gm) gm.style.display = 'none'; const ov = document.getElementById('sucesso-overlay'); if (ov) ov.classList.add('show'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function mostrarSucesso(dados) {
+            fecharFormulario();
+            const dt0 = document.getElementById('dados-teste');
+            if (dt0) dt0.style.display = 'none';
+            const form = document.getElementById('testForm');
+            if (form) form.reset();
+            const ga = document.getElementById('grupo-amigo');
+            const gm = document.getElementById('grupo-marca');
+            if (ga) ga.style.display = 'none';
+            if (gm) gm.style.display = 'none';
+            const ehTeste = dados && ehTesteGratis(dados.plano);
+            const t = document.getElementById('sucesso-titulo');
+            if (t) t.textContent = '✅ Pedido enviado!';
+            const p = document.getElementById('sucesso-texto');
+            if (p) p.textContent = ehTeste
+                ? 'Seu pedido de teste grátis foi enviado. O André vai criar o teste e te chamar no WhatsApp com o usuário e a senha.'
+                : 'Seu pedido foi enviado. O André vai te chamar no WhatsApp para confirmar o pagamento e ativar seu plano.';
+            if (dados) ultimoResumoPedido = montarResumoPedido(dados);
+            const resumo = document.getElementById('resumo-pedido');
+            if (resumo) {
+                resumo.style.display = 'block';
+                const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || '-'; };
+                set('rp-plano', dados ? dados.plano : '');
+                set('rp-nome', dados ? dados.nome : '');
+                set('rp-whatsapp', dados ? dados.whatsapp : '');
+            }
+            const wa = document.getElementById('btnWhatsAppSucesso');
+            if (wa && dados) wa.href = montarTextoWhatsApp(dados);
+            const ov = document.getElementById('sucesso-overlay');
+            if (ov) ov.classList.add('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
 
         document.querySelectorAll('a.btn-cta[href="#cadastro"]').forEach(function(a) { a.addEventListener('click', function(e) { e.preventDefault(); selecionarPlano('Teste Grátis – 4 horas (R$ 0)'); abrirFormulario(); }); });
         document.querySelectorAll('.plans .card').forEach(function(card) { card.addEventListener('click', function() { selecionarPlano(card.getAttribute('data-plano') || 'Teste Grátis – 4 horas (R$ 0)'); abrirFormulario(); }); });
@@ -628,6 +841,17 @@
         if (btnFechar) btnFechar.addEventListener('click', fecharFormulario);
         const btnOk = document.getElementById('btnOkSucesso');
         if (btnOk) btnOk.addEventListener('click', function() { document.getElementById('sucesso-overlay').classList.remove('show'); });
+        const btnCopiarPedido = document.getElementById('btnCopiarPedido');
+        if (btnCopiarPedido) btnCopiarPedido.addEventListener('click', function() { copiarTexto(ultimoResumoPedido || 'Pedido — Império do Streaming', btnCopiarPedido); });
+        const btnFecharJaTestou = document.getElementById('btnFecharJaTestou');
+        if (btnFecharJaTestou) btnFecharJaTestou.addEventListener('click', function() { document.getElementById('ja-testou-overlay').classList.remove('show'); });
+        document.querySelectorAll('.btn-copiar').forEach(function(b) {
+            b.addEventListener('click', function() { copiarDado(b.getAttribute('data-alvo'), b); });
+        });
+        document.querySelectorAll('.btn-solicitar-plano').forEach(function(b) {
+            b.addEventListener('click', function() { solicitarPlanoPago(b.getAttribute('data-plano')); });
+        });
+
 
         const origemSelect = document.getElementById('origem');
         const grupoAmigo = document.getElementById('grupo-amigo');
@@ -661,9 +885,33 @@
                 plano: (document.getElementById('plano')?.value || 'Teste Grátis – 4 horas (R$ 0)'), nome: document.getElementById('nome').value, email: document.getElementById('email').value, whatsapp: document.getElementById('whatsapp').value, tambemTelegram: !!document.getElementById('tambemTelegram').checked, cidade: document.getElementById('cidade').value, dispositivo: document.getElementById('dispositivo').value, marca: (document.getElementById('marca')?.value || '').trim(), origem: origemVal, indicadoPor: origemVal === 'Indicação de amigo' ? amigoVal : '', status: "solicitacao", criadoEm: serverTimestamp()
             };
             try {
-                await addDoc(collection(db, "leads"), dados);
-                try { await notificarNovoTeste(dados); } catch (nErr) { console.warn(nErr); }
-                mostrarSucesso();
+                // 1) O Worker gera o teste (ou devolve o anterior, ou manual).
+                let resp;
+                try {
+                    resp = await chamarWorker(dados);
+                } catch (wErr) {
+                    console.warn('Worker indisponível, cai para o fluxo manual:', wErr);
+                    resp = { manual: true };
+                }
+                if (resp && resp.alreadyTested) {
+                    // Já recebeu teste: não salva lead duplicado, mostra a
+                    // tela de repetição com os dados do teste anterior.
+                    ultimosDados = dados;
+                    ultimoLeadTesteId = '';
+                    mostrarJaTestou(resp.teste);
+                    return;
+                }
+                // 2) Salva o lead no Firestore (o Telegram já foi avisado pelo Worker).
+                const lead = Object.assign({}, dados, {
+                    status: resp && resp.teste ? 'teste-gerado' : (resp && resp.testeFalhou ? 'teste-falhou' : 'solicitacao'),
+                    testeGerado: !!(resp && resp.teste),
+                    criadoEm: serverTimestamp()
+                });
+                if (resp && resp.teste) lead.painel = resp.teste;
+                await addDoc(collection(db, 'leads'), lead);
+                // 3) Mostra o resultado na tela.
+                if (resp && resp.teste) mostrarSucessoComTeste(resp.teste, dados);
+                else mostrarSucesso(dados);
             } catch (err) {
                 console.error("Erro ao salvar:", err);
                 alert('Ocorreu um erro ao registrar sua solicitação. Tente novamente.');

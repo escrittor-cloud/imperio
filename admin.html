@@ -1100,12 +1100,13 @@
   <div class="modal-overlay" id="modal-gerar-teste">
     <div class="modal">
       <h3>Gerar Teste via API</h3>
-      <label>Selecione o Teste (lista do Master):</label>
+      <label>Selecione o Teste:</label>
       <select id="server-api-select" onchange="abrirLinkApiSelecionado()">
-        <option value="">Carregando lista...</option>
+        <option value="">Selecione um teste...</option>
+        <option value="sem-adulto">💠 MULTI-SERVIDOR💠 - 4H TESTE COMPLETO S/ADULTO</option>
+        <option value="com-adulto">💠 MULTI-SERVIDOR💠 - 4H TESTE COMPLETO C/ADULTO 🔞</option>
       </select>
-      <p style="font-size: 11px; color: #25D366; margin-bottom: 8px;">💡 Ao selecionar, o teste é gerado via API. A lista vem do Firebase (atualize em Promoções se o Master mudar).</p>
-      <button type="button" class="btn-sm" style="background:#444;color:#fff;margin-bottom:12px;" onclick="abrirEditorListaTestes()">✏️ Editar lista de testes</button>
+      <p style="font-size: 11px; color: #25D366; margin-bottom: 8px;">💡 Ao selecionar, o teste é gerado pelo Worker (servidor gratuito) — os links do PainelMaster ficam só no Worker, não no site.</p>
       
       <label>Dados da API (Opcional):</label>
       <input type="text" id="input-dados-api" placeholder="Ex: Usuário: user123 | Senha: 123 (opcional)">
@@ -1207,23 +1208,6 @@
     </div>
   </div>
 
-
-  <div class="modal-overlay" id="modal-lista-testes">
-    <div class="modal" style="max-width:720px;width:95%;max-height:90vh;overflow:auto;">
-      <h3>📋 Lista de testes (títulos do Master)</h3>
-      <p style="color:#aaa;font-size:12px;margin-bottom:10px;">
-        Uma linha por teste no formato:<br>
-        <code style="color:#0d6efd;">TÍTULO | URL_DA_API</code><br>
-        Só o título aparece na hora de gerar. Se o Master criar/remover pacote, edite aqui e salve.
-      </p>
-      <textarea id="textarea-lista-testes" rows="16" style="width:100%;background:#121212;color:#eee;border:1px solid #333;border-radius:6px;padding:10px;font-size:12px;font-family:monospace;"></textarea>
-      <div class="modal-actions" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn-sm btn-ativar" style="padding:10px 16px;" onclick="salvarListaTestesFirebase()">💾 Salvar lista</button>
-        <button class="btn-sm" style="background:#555;color:#fff;padding:10px 16px;" onclick="restaurarListaTestesPadrao()">Restaurar padrão</button>
-        <button class="btn-sm btn-excluir" style="padding:10px 16px;" onclick="fecharModais()">Fechar</button>
-      </div>
-    </div>
-  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -1927,106 +1911,15 @@
     };
 
     
-    window.LISTA_TESTES_PADRAO = [
-      // BotBot / Master — lista oficial (título + URL API)
-      { titulo: "🔸CYBER🔸 - 📺4H TESTE COMPLETO C/ADULTO 🔞", url: "https://painelmaster.top/api/chatbot/x2YD0ba1QP/we6WnQ8DK8" },
-      { titulo: "🔸CYBER🔸 - 📺4H TESTE COMPLETO S/ADULTO", url: "https://painelmaster.top/api/chatbot/x2YD0ba1QP/x2YD0EkWQP" },
-      { titulo: "🔸CYBER🔸 - ❕ 4H TESTE COMPLETO APPS PARCEIROS C/ADULTO❕ 🔞", url: "https://painelmaster.top/api/chatbot/x2YD0ba1QP/rlKWOrRDzo" },
-      { titulo: "🔸CYBER🔸 - ❕4H TESTE APPS PARCEIROS S/ADULTO❕ 🔞", url: "https://painelmaster.top/api/chatbot/x2YD0ba1QP/RYAWR4PLjl" },
-      { titulo: "✨ PREMIUMGO✨ - 📺4H TESTE COMPLETO C/ADULTO 🔞", url: "https://painelmaster.top/api/chatbot/x2YD0ba1QP/kRXDgMO1ex" },
-      { titulo: "✨ PREMIUMGO✨ - 📺4H TESTE COMPLETO S/ADULTO", url: "https://painelmaster.top/api/chatbot/x2YD0ba1QP/ryJDzVzDge" },
-      { titulo: "🔥TITAN🔥 - 💠 4H TESTE COMPLETO C/ADULTO💠 🔞", url: "https://painelmaster.top/api/chatbot/x2YD0ba1QP/ayb1BOPLPR" },
-      { titulo: "🔥TITAN🔥 - 💠 4H TESTE COMPLETO S/ADULTO💠", url: "https://painelmaster.top/api/chatbot/x2YD0ba1QP/Kr6LJE51v9" },
-      { titulo: "🔱 HÓRUS 🔱 - 🔱 4H TESTE COMPLETO C/ADULTO🔱 🔞", url: "https://painelmaster.top/api/chatbot/x2YD0ba1QP/z2BDveGLrk" },
-      { titulo: "🔱 HÓRUS 🔱 - 🔱 4H TESTE COMPLETO S/ADULTO🔱", url: "https://painelmaster.top/api/chatbot/x2YD0ba1QP/VpKDap2LRA" },
-      { titulo: "📡P2P BINSTREAM📡 - 📺4H TESTE COMPLETO C/ADULTO 🔞 🔞", url: "https://painelmaster.top/api/chatbot/x2YD0ba1QP/z2BDverLrk" },
-      { titulo: "📡P2P BINSTREAM📡 - 📺4H TESTE COMPLETO S/ADULTO", url: "https://painelmaster.top/api/chatbot/x2YD0ba1QP/VpKDapkLRA" },
-      { titulo: "➕INFINITY+➕ - 💲 4H TESTE COMPLETO C/ADULTOS💲", url: "https://painelmaster.top/api/chatbot/x2YD0ba1QP/BKADdQeWlr" },
-      { titulo: "➕INFINITY+➕ - 💲 4H TESTE COMPLETO S/ADULTOS💲", url: "https://painelmaster.top/api/chatbot/x2YD0ba1QP/kRXDgQo1ex" },
-      { titulo: "🔻LINEUP🔻 - 🔸 4H TESTE COMPLETO C/ADULTO🔸", url: "https://painelmaster.top/api/chatbot/x2YD0ba1QP/B0VDVayLK3" },
-      { titulo: "🔻LINEUP🔻 - 🔸 4H TESTE COMPLETO S/ADULTO🔸", url: "https://painelmaster.top/api/chatbot/x2YD0ba1QP/Ar0WZp2La7" }
-    ];
-    window._listaTestesCache = null;
+    // ===== TESTE VIA WORKER (Cloudflare) 07/12/2026 =====
+    // O botão "gerar teste" chama o Worker, que gera o teste no
+    // PainelMaster com os segredos dele. NENHUM link do PainelMaster
+    // fica neste arquivo. TROCAR a URL abaixo pela URL real do Worker
+    // depois do deploy (ver LEIA-ME-worker-gratis.md).
+    const WORKER_URL = 'https://imperio-teste-gratis.escrittor.workers.dev/solicitar-teste';
 
-    window.carregarListaTestes = async function() {
-      try {
-        const snap = await getDoc(doc(db, "configuracoes", "site"));
-        if (snap.exists() && Array.isArray(snap.data().listaTestes) && snap.data().listaTestes.length) {
-          window._listaTestesCache = snap.data().listaTestes;
-          return window._listaTestesCache;
-        }
-      } catch (e) { console.warn(e); }
-      window._listaTestesCache = window.LISTA_TESTES_PADRAO.slice();
-      return window._listaTestesCache;
-    };
 
-    window.preencherSelectTestes = async function() {
-      const sel = document.getElementById('server-api-select');
-      if (!sel) return;
-      const lista = await carregarListaTestes();
-      sel.innerHTML = '<option value="">Selecione um teste...</option>';
-      lista.forEach(function(item) {
-        if (!item || !item.url) return;
-        const opt = document.createElement('option');
-        opt.value = item.url;
-        opt.textContent = item.titulo || item.url;
-        sel.appendChild(opt);
-      });
-    };
-
-    window.abrirEditorListaTestes = async function() {
-      const lista = await carregarListaTestes();
-      const ta = document.getElementById('textarea-lista-testes');
-      if (ta) {
-        ta.value = lista.map(function(i) {
-          return (i.titulo || '') + ' | ' + (i.url || '');
-        }).join('\\n');
-      }
-      const m = document.getElementById('modal-lista-testes');
-      if (m) m.style.display = 'flex';
-    };
-
-    window.restaurarListaTestesPadrao = function() {
-      const ta = document.getElementById('textarea-lista-testes');
-      if (ta) {
-        ta.value = window.LISTA_TESTES_PADRAO.map(function(i) {
-          return i.titulo + ' | ' + i.url;
-        }).join('\\n');
-      }
-    };
-
-    window.salvarListaTestesFirebase = async function() {
-      const ta = document.getElementById('textarea-lista-testes');
-      if (!ta) return;
-      const linhas = ta.value.split('\\n');
-      const lista = [];
-      linhas.forEach(function(linha) {
-        linha = linha.trim();
-        if (!linha) return;
-        const sep = linha.indexOf('|');
-        if (sep < 0) return;
-        const titulo = linha.slice(0, sep).trim();
-        const url = linha.slice(sep + 1).trim();
-        if (url) lista.push({ titulo: titulo || url, url: url });
-      });
-      if (!lista.length) {
-        alert('Lista vazia ou formato inválido. Use: TÍTULO | URL');
-        return;
-      }
-      try {
-        await setDoc(doc(db, "configuracoes", "site"), { listaTestes: lista }, { merge: true });
-        window._listaTestesCache = lista;
-        await preencherSelectTestes();
-        alert('✅ Lista salva (' + lista.length + ' testes). Já vale na próxima geração.');
-        fecharModais();
-      } catch (e) {
-        console.error(e);
-        alert('Erro ao salvar: ' + (e.message || e));
-      }
-    };
-
-    window.abrirModalGerar = async function(id, idCliente, whatsapp, nome) {
-      await preencherSelectTestes();
+    window.abrirModalGerar = function(id, idCliente, whatsapp, nome) {
 
       selectedLeadId = id;
       window._lastLeadWhatsapp = whatsapp || '';
@@ -2039,58 +1932,54 @@
 
     window.abrirLinkApiSelecionado = async function() {
       const selectElem = document.getElementById('server-api-select');
-      const url = selectElem.value;
-      if (!url) return;
+      const tipo = selectElem.value;
+      if (!tipo) return;
 
       const dadosInput = document.getElementById('input-dados-api');
       const idInput = document.getElementById('input-id-cliente');
-      dadosInput.value = '⏳ Gerando teste na API...';
+      dadosInput.value = '⏳ Gerando teste no Worker...';
       dadosInput.disabled = true;
+      window._ultimoTesteGerado = null;
 
       try {
-        const resp = await fetch(url, {
+        const resp = await fetch(WORKER_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({})
+          body: JSON.stringify({
+            nome: window._lastLeadNome || 'Cliente do admin',
+            email: '',
+            whatsapp: window._lastLeadWhatsapp || '',
+            plano: 'Teste Grátis – 4 horas (R$ 0)',
+            comAdulto: tipo === 'com-adulto',
+            origemPedido: 'admin'
+          })
         });
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        const data = await resp.json();
+        const data = await resp.json().catch(() => null);
+        if (!resp.ok || !data || !data.ok) throw new Error((data && data.error) || ('HTTP ' + resp.status));
 
-        const user = data.username || data.user || '';
-        const pass = data.password || data.pass || '';
-        const dns = data.dns || '';
-        const pkg = data.package || '';
-        const exp = data.expiresAtFormatted || data.expiresAt || '';
-
-        let texto = '';
-        if (user && pass) {
-          texto = 'Usuário: ' + user + ' | Senha: ' + pass;
-          if (dns) texto += ' | DNS: ' + dns;
-          if (pkg) texto += ' | Plano: ' + pkg;
-          if (exp) texto += ' | Expira: ' + exp;
-        } else if (data.reply) {
-          // fallback: tenta extrair do texto reply
-          const reply = String(data.reply);
-          const um = reply.match(/Usu[aá]rio[:\s]+([\d-]+)/i);
-          const sm = reply.match(/Senha[:\s]+([\d-]+)/i);
-          if (um && sm) {
-            texto = 'Usuário: ' + um[1] + ' | Senha: ' + sm[1];
-          } else {
-            texto = reply.substring(0, 200);
-          }
-        } else {
-          texto = JSON.stringify(data).substring(0, 200);
+        if (data.manual) {
+          throw new Error('O Worker não conseguiu gerar o teste automático. Preencha os dados manualmente.');
         }
 
+        const teste = data.teste || {};
+        const user = teste.usuario || '';
+        const pass = teste.senha || '';
+        const dns = teste.dns || '';
+        const exp = teste.vencimento || '';
+        if (!user || !pass) throw new Error('O Worker respondeu sem usuário/senha.');
+
+        let texto = 'Usuário: ' + user + ' | Senha: ' + pass;
+        if (dns) texto += ' | DNS: ' + dns;
+        if (exp) texto += ' | Expira: ' + exp;
+
+        window._ultimoTesteGerado = teste;
         dadosInput.value = texto;
-        if (user && idInput && !idInput.value.trim()) {
-          idInput.value = user;
-        }
-        alert('✅ Teste gerado!\nUsuário: ' + user + '\nSenha: ' + pass);
+        if (idInput && !idInput.value.trim()) idInput.value = user;
+        alert('✅ Teste gerado!' + (data.alreadyTested ? '\n(Este WhatsApp já tinha um teste — foram mostrados os dados do teste anterior.)' : '') + '\nUsuário: ' + user + '\nSenha: ' + pass);
       } catch (err) {
         console.error(err);
         dadosInput.value = '';
-        alert('❌ Erro ao gerar teste na API: ' + (err.message || err) + '\n\nVocê ainda pode preencher manualmente.');
+        alert('❌ Erro ao gerar teste: ' + (err.message || err) + '\n\nVocê ainda pode preencher manualmente.');
       } finally {
         dadosInput.disabled = false;
       }
@@ -2105,13 +1994,18 @@
       const dadosApi = document.getElementById('input-dados-api').value.trim();
 
       try {
-        await updateDoc(doc(db, "leads", selectedLeadId), {
+        const atualizacao = {
           status: 'teste',
           servidor: nomeOpcao !== 'Selecione um servidor...' ? nomeOpcao : 'Servidor API',
           idCliente: idCliente || '-',
           dadosApi: dadosApi || 'Gerado (Não informado)',
           updatedAt: new Date()
-        });
+        };
+        if (window._ultimoTesteGerado) {
+          atualizacao.painel = window._ultimoTesteGerado;
+          atualizacao.testeGerado = true;
+        }
+        await updateDoc(doc(db, "leads", selectedLeadId), atualizacao);
 
         const dadosSalvos = dadosApi || 'Gerado (Não informado)';
         const waDoLead = window._lastLeadWhatsapp || '';
