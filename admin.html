@@ -204,6 +204,21 @@
 
     <div id="section-promocoes" class="promo-section">
 
+      <div class="promo-group" style="border:1px solid #e50914;">
+        <h4>🏠 Página Inicial do Site</h4>
+        <p style="color:#aaa;font-size:12px;margin-bottom:8px;">
+          Escolha qual página abre quando alguém entra no site. A troca vale ao clicar em
+          <b>Salvar Todas as Alterações</b>. As outras páginas continuam acessíveis pelo link direto
+          (ex.: /indextv.html, /indexnew.html).
+        </p>
+        <label>Página inicial:</label>
+        <select id="config-pagina-principal" style="width:100%;padding:10px;background:#1e1e1e;color:#fff;border:1px solid #333;border-radius:4px;font-size:14px;outline:none;">
+          <option value="index">index — página principal (planos e teste grátis)</option>
+          <option value="indexnew">indexnew — página com enquete</option>
+          <option value="indextv">indextv — Web TV Super Stream</option>
+        </select>
+      </div>
+
       <div class="promo-group" style="border:1px solid #333;">
         <h4>🔑 Token do GitHub</h4>
         <p style="color:#aaa;font-size:12px;margin-bottom:4px;">
@@ -2150,6 +2165,7 @@
               if (st) st.textContent = 'Token GitHub inválido no banco.';
             }
           }
+          if (data.paginaPrincipal) document.getElementById('config-pagina-principal').value = data.paginaPrincipal;
           if (data.titulo) document.getElementById('config-titulo-principal').value = data.titulo;
           if (data.subtitulo) document.getElementById('config-subtitulo-principal').value = data.subtitulo;
           if (data.exibirImagens !== undefined) document.getElementById('config-exibir-imagens').checked = data.exibirImagens;
@@ -2228,6 +2244,7 @@
     window.salvarConfiguracoesGerais = async function() {
       try {
         const payload = {
+          paginaPrincipal: document.getElementById('config-pagina-principal').value,
           titulo: document.getElementById('config-titulo-principal').value,
           subtitulo: document.getElementById('config-subtitulo-principal').value,
           exibirImagens: document.getElementById('config-exibir-imagens').checked,

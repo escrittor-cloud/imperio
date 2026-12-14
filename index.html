@@ -30,8 +30,11 @@
           const db = getFirestore(app);
 
           const snap = await getDoc(doc(db, "configuracoes", "site"));
-          if (snap.exists() && snap.data().paginaPrincipal === "indexnew") {
+          const paginaPrincipal = snap.exists() ? snap.data().paginaPrincipal : "";
+          if (paginaPrincipal === "indexnew") {
               window.location.replace("/indexnew.html");
+          } else if (paginaPrincipal === "indextv") {
+              window.location.replace("/indextv.html");
           }
       } catch (e) {
           console.warn("Verificação antecipada de rota:", e);
@@ -549,6 +552,10 @@
           if (snap.data().paginaPrincipal === "indexnew") {
             if (!location.pathname.includes("indexnew")) {
               location.replace("/indexnew.html");
+            }
+          } else if (snap.data().paginaPrincipal === "indextv") {
+            if (!location.pathname.includes("indextv")) {
+              location.replace("/indextv.html");
             }
           }
         });
