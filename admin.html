@@ -219,6 +219,31 @@
         </select>
       </div>
 
+
+      <div class="promo-group" style="border:1px solid #ffd200;">
+        <h4>📺 Publis da Web TV (intervalo entre episódios)</h4>
+        <p style="color:#aaa;font-size:12px;margin-bottom:12px;">
+          Vídeos curtos (MP4) que tocam entre os episódios da Web TV Super Stream, sem subir para o YouTube.
+          Suba o MP4 no próprio repositório do site (GitHub) ou no Firebase e cole a URL dele aqui.
+          Vale ao clicar em <b>Salvar Todas as Alterações</b>. Para desligar tudo de uma vez, desmarque a caixa abaixo e salve.
+        </p>
+        <label class="checkbox-container">
+          <input type="checkbox" id="publis-ativo-geral">
+          <span style="color:#fff;font-weight:bold;font-size:13px;">Publis ligadas na Web TV</span>
+        </label>
+        <label>Publis por intervalo:</label>
+        <select id="publis-por-intervalo" style="width:100%;padding:10px;background:#1e1e1e;color:#fff;border:1px solid #333;border-radius:4px;font-size:14px;outline:none;">
+          <option value="1">1 publi por intervalo</option>
+          <option value="2">2 publis por intervalo (bloco comercial)</option>
+        </select>
+        <div id="publis-lista" style="margin-top:14px;display:flex;flex-direction:column;gap:12px;"></div>
+        <p id="publis-vazio" style="color:#888;font-size:13px;margin:12px 0;">Nenhuma publi cadastrada ainda. Adicione uma ou use os exemplos.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+          <button type="button" class="btn-action-green" style="padding:8px 16px;font-size:13px;margin-bottom:0;" onclick="adicionarPubliWebTV()">+ Adicionar publi</button>
+          <button type="button" class="btn-action-green" style="padding:8px 16px;font-size:13px;margin-bottom:0;background:#0d6efd;" onclick="adicionarPublisExemploWebTV()">Adicionar publis de exemplo</button>
+        </div>
+      </div>
+
       <div class="promo-group" style="border:1px solid #333;">
         <h4>🔑 Token do GitHub</h4>
         <p style="color:#aaa;font-size:12px;margin-bottom:4px;">
@@ -2145,6 +2170,142 @@
     };
 
 
+
+    // ===== Publis da Web TV (intervalo entre episódios) =====
+    // Salva no campo publisWebTV do mesmo doc configuracoes/site que a
+    // Web TV (indextv.html) já lê. Sem publis = Web TV igual a hoje.
+    var PUBLI_ONDE_OPCOES = [
+      ['ep1','Depois do Ep 01'],['ep2','Depois do Ep 02'],['ep3','Depois do Ep 03'],
+      ['ep4','Depois do Ep 04'],['ep5','Depois do Ep 05'],['ep6','Depois do Ep 06'],
+      ['ep7','Depois do Ep 07'],['todos','Todos os episódios'],['loop','Só fim do loop']
+    ];
+    function publiNovoId() { return 'publi-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,7); }
+    function publiAtualizarVazio() {
+      var lista = document.getElementById('publis-lista');
+      var vazio = document.getElementById('publis-vazio');
+      if (lista && vazio) vazio.style.display = lista.children.length ? 'none' : 'block';
+    }
+    window.adicionarPubliWebTV = function(dados) {
+      dados = dados || {};
+      var lista = document.getElementById('publis-lista');
+      if (!lista) return;
+      var card = document.createElement('div');
+      card.className = 'plan-box-edit publi-card';
+      card.style.cssText = 'border:1px solid #333;padding:12px;border-radius:6px;background:#121212;';
+      card.dataset.publiId = dados.id || publiNovoId();
+      var ondeHtml = PUBLI_ONDE_OPCOES.map(function(o){
+        return '<label style="display:inline-flex;align-items:center;gap:5px;margin:4px 12px 4px 0;font-size:12px;color:#ddd;cursor:pointer;">' +
+          '<input type="checkbox" class="publi-onde" value="' + o[0] + '"> ' + o[1] + '</label>';
+      }).join('');
+      card.innerHTML =
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:6px;">' +
+          '<label class="plan-visibility-check" style="margin:0;"><input type="checkbox" class="publi-ativo"> <strong>Publi ativa</strong></label>' +
+          '<span style="margin-left:auto;display:flex;gap:6px;">' +
+            '<button type="button" class="btn-sm publi-duplicar" style="background:#444;color:#fff;">Duplicar</button>' +
+            '<button type="button" class="btn-sm publi-remover" style="background:#e50914;color:#fff;">Remover</button>' +
+          '</span>' +
+        '</div>' +
+        '<label>Nome da publi:</label>' +
+        '<input type="text" class="publi-nome" placeholder="Ex.: Hamburgueria Bacon">' +
+        '<label>URL do vídeo MP4:</label>' +
+        '<input type="text" class="publi-video" placeholder="https://imperio-25340.web.app/publis/minha-publi.mp4">' +
+        '<p style="color:#888;font-size:11px;margin:4px 0 0;">Dica: suba o MP4 no próprio repositório do site (GitHub) ou no Firebase e cole a URL aqui. Vídeo curto e leve, de preferência 720p.</p>' +
+        '<label>Link ao clicar (opcional):</label>' +
+        '<input type="text" class="publi-link" placeholder="https://... (WhatsApp, site do anunciante)">' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">' +
+          '<div><label>Ordem:</label><input type="text" class="publi-ordem" placeholder="1"></div>' +
+          '<div><label>Pular após (seg, 0 = sem pular):</label><input type="text" class="publi-pular" placeholder="5"></div>' +
+          '<div><label>Duração máxima (seg):</label><input type="text" class="publi-duracao" placeholder="30"></div>' +
+        '</div>' +
+        '<label>Onde toca:</label>' +
+        '<div>' + ondeHtml + '</div>';
+      lista.appendChild(card);
+      // valores via .value (sem problema com aspas no texto)
+      card.querySelector('.publi-ativo').checked = dados.ativo === true;
+      card.querySelector('.publi-nome').value = dados.nome || '';
+      card.querySelector('.publi-video').value = dados.videoUrl || '';
+      card.querySelector('.publi-link').value = dados.link || '';
+      card.querySelector('.publi-ordem').value = (dados.ordem !== undefined && dados.ordem !== null) ? dados.ordem : (lista.children.length);
+      card.querySelector('.publi-pular').value = (dados.pularApos !== undefined && dados.pularApos !== null) ? dados.pularApos : 5;
+      card.querySelector('.publi-duracao').value = (dados.duracaoMax !== undefined && dados.duracaoMax !== null) ? dados.duracaoMax : 30;
+      var onde = Array.isArray(dados.onde) ? dados.onde : ['todos'];
+      card.querySelectorAll('.publi-onde').forEach(function(cb){ cb.checked = onde.indexOf(cb.value) >= 0; });
+      card.querySelector('.publi-remover').addEventListener('click', function(){
+        if (confirm('Remover esta publi?')) { card.remove(); publiAtualizarVazio(); }
+      });
+      card.querySelector('.publi-duplicar').addEventListener('click', function(){
+        var copia = coletarUmaPubli(card);
+        copia.id = publiNovoId();
+        copia.nome = (copia.nome || 'Publi') + ' (cópia)';
+        copia.ativo = false;
+        window.adicionarPubliWebTV(copia);
+      });
+      publiAtualizarVazio();
+      return card;
+    };
+    function coletarUmaPubli(card) {
+      var num = function(sel, padrao){ var v = parseInt(card.querySelector(sel).value, 10); return isNaN(v) ? padrao : v; };
+      var onde = [];
+      card.querySelectorAll('.publi-onde').forEach(function(cb){ if (cb.checked) onde.push(cb.value); });
+      return {
+        id: card.dataset.publiId || publiNovoId(),
+        nome: card.querySelector('.publi-nome').value.trim(),
+        videoUrl: card.querySelector('.publi-video').value.trim(),
+        link: card.querySelector('.publi-link').value.trim(),
+        ativo: card.querySelector('.publi-ativo').checked,
+        ordem: num('.publi-ordem', 99),
+        onde: onde,
+        pularApos: Math.max(0, num('.publi-pular', 5)),
+        duracaoMax: Math.max(5, num('.publi-duracao', 30))
+      };
+    }
+    window.adicionarPublisExemploWebTV = function() {
+      var exemplos = [
+        { nome: 'Hamburgueria Bacon (exemplo)', videoUrl: '', link: '', ativo: false, ordem: 1, onde: ['todos'], pularApos: 5, duracaoMax: 30 },
+        { nome: 'Império — Teste Grátis 4H (exemplo)', videoUrl: '', link: 'https://imperio-25340.web.app/index.html#cadastro', ativo: false, ordem: 2, onde: ['todos'], pularApos: 5, duracaoMax: 30 },
+        { nome: 'Rede Ativa / Super Stream (exemplo)', videoUrl: '', link: 'https://www.youtube.com/@rede_ativa', ativo: false, ordem: 3, onde: ['loop'], pularApos: 5, duracaoMax: 30 }
+      ];
+      exemplos.forEach(function(e){ window.adicionarPubliWebTV(e); });
+      alert('3 publis de exemplo adicionadas (desativadas). Troque a URL do MP4 de cada uma, marque onde toca, ative e salve.');
+    };
+    function carregarPublisWebTV(config) {
+      var lista = document.getElementById('publis-lista');
+      if (!lista) return;
+      lista.innerHTML = '';
+      config = config || {};
+      document.getElementById('publis-ativo-geral').checked = config.ativo === true;
+      document.getElementById('publis-por-intervalo').value = String(config.porIntervalo === 2 ? 2 : 1);
+      (Array.isArray(config.itens) ? config.itens : []).forEach(function(item){ window.adicionarPubliWebTV(item); });
+      publiAtualizarVazio();
+    }
+    function coletarPublisWebTV() {
+      var avisos = [];
+      var itens = [];
+      document.querySelectorAll('#publis-lista .publi-card').forEach(function(card){
+        var item = coletarUmaPubli(card);
+        if (!item.nome && !item.videoUrl) return; // cartão vazio: ignora
+        if (item.ativo && !/^https?:\/\//i.test(item.videoUrl)) {
+          item.ativo = false;
+          card.querySelector('.publi-ativo').checked = false;
+          avisos.push('"' + (item.nome || 'sem nome') + '" estava ativa sem URL de vídeo válida e foi salva DESATIVADA.');
+        }
+        if (item.ativo && !item.onde.length) {
+          item.ativo = false;
+          card.querySelector('.publi-ativo').checked = false;
+          avisos.push('"' + (item.nome || 'sem nome') + '" estava ativa sem marcar onde toca e foi salva DESATIVADA.');
+        }
+        itens.push(item);
+      });
+      return {
+        config: {
+          ativo: document.getElementById('publis-ativo-geral').checked,
+          porIntervalo: parseInt(document.getElementById('publis-por-intervalo').value, 10) === 2 ? 2 : 1,
+          itens: itens
+        },
+        avisos: avisos
+      };
+    }
+
     async function carregarConfiguracoes() {
       try {
         const docRef = doc(db, "configuracoes", "site");
@@ -2166,6 +2327,7 @@
             }
           }
           if (data.paginaPrincipal) document.getElementById('config-pagina-principal').value = data.paginaPrincipal;
+          carregarPublisWebTV(data.publisWebTV);
           if (data.titulo) document.getElementById('config-titulo-principal').value = data.titulo;
           if (data.subtitulo) document.getElementById('config-subtitulo-principal').value = data.subtitulo;
           if (data.exibirImagens !== undefined) document.getElementById('config-exibir-imagens').checked = data.exibirImagens;
@@ -2328,8 +2490,11 @@
           }
         }
 
+        var publisColeta = coletarPublisWebTV();
+        payload.publisWebTV = publisColeta.config;
         await setDoc(doc(db, "configuracoes", "site"), payload, { merge: true });
-        alert("✅ Configurações salvas e publicadas para a página principal!");
+        alert("✅ Configurações salvas e publicadas para a página principal!" +
+          (publisColeta.avisos.length ? "\n\n⚠️ Publis da Web TV:\n" + publisColeta.avisos.join("\n") : ""));
       } catch (e) {
         console.error("Erro ao salvar:", e);
         alert("Erro ao salvar configurações: " + (e.message || e));

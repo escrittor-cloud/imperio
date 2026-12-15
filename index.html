@@ -5,8 +5,9 @@
     // REDIRECIONAMENTO INSTANTANEO (cache local): nao espera o Firebase
     try {
       var _pp = localStorage.getItem('paginaPrincipal_cache');
-      if (_pp === 'indextv') location.replace('/indextv.html');
-      else if (_pp === 'indexnew') location.replace('/indexnew.html');
+      var _querCadastro = location.hash === '#cadastro';
+      if (!_querCadastro && _pp === 'indextv') location.replace('/indextv.html');
+      else if (!_querCadastro && _pp === 'indexnew') location.replace('/indexnew.html');
     } catch (e) {}
   </script>
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -40,7 +41,7 @@
           const snap = await getDoc(doc(db, "configuracoes", "site"));
           const paginaPrincipal = snap.exists() ? snap.data().paginaPrincipal : "";
           try { localStorage.setItem('paginaPrincipal_cache', paginaPrincipal || 'index'); } catch (e) {}
-          if (paginaPrincipal === "indexnew") {
+          if (location.hash === "#cadastro") { /* veio pelo Teste Gratis: fica e abre o formulario */ } else if (paginaPrincipal === "indexnew") {
               window.location.replace("/indexnew.html");
           } else if (paginaPrincipal === "indextv") {
               window.location.replace("/indextv.html");
@@ -558,11 +559,11 @@
 
         onSnapshot(doc(db, "configuracoes", "site"), (snap) => {
           if (!snap.exists()) return;
-          if (snap.data().paginaPrincipal === "indexnew") {
+          if (location.hash === "#cadastro") { /* fica no cadastro */ } else if (snap.data().paginaPrincipal === "indexnew") {
             if (!location.pathname.includes("indexnew")) {
               location.replace("/indexnew.html");
             }
-          } else if (snap.data().paginaPrincipal === "indextv") {
+          } else if (location.hash !== "#cadastro" && snap.data().paginaPrincipal === "indextv") {
             if (!location.pathname.includes("indextv")) {
               location.replace("/indextv.html");
             }
@@ -1032,5 +1033,15 @@
             }
         });
     </script>
-  </body>
+  
+<script>
+  // Chegou pelo botao Teste Gratis (#cadastro): abre o formulario direto
+  window.addEventListener('load', function(){
+    if (location.hash === '#cadastro') {
+      var sec = document.getElementById('cadastro');
+      if (sec) { sec.classList.add('form-aberto'); sec.style.display='block'; setTimeout(function(){ sec.scrollIntoView({behavior:'smooth'}); }, 300); }
+    }
+  });
+</script>
+</body>
 </html>

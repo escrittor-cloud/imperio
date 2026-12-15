@@ -5,8 +5,9 @@
     // REDIRECIONAMENTO INSTANTANEO (cache local): nao espera o Firebase
     try {
       var _pp = localStorage.getItem('paginaPrincipal_cache');
-      if (_pp === 'indextv') location.replace('/indextv.html');
-      else if (_pp === 'index') location.replace('/');
+      var _querCadastro = location.hash === '#cadastro';
+      if (!_querCadastro && _pp === 'indextv') location.replace('/indextv.html');
+      else if (!_querCadastro && _pp === 'index') location.replace('/');
     } catch (e) {}
   </script>
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -39,7 +40,7 @@
             const snap = await getDoc(doc(db, "configuracoes", "site"));
             const paginaPrincipal = snap.exists() ? snap.data().paginaPrincipal : "";
             try { localStorage.setItem('paginaPrincipal_cache', paginaPrincipal || 'index'); } catch (e) {}
-            if (paginaPrincipal === "indextv") {
+            if (location.hash === "#cadastro") { /* idem */ } else if (paginaPrincipal === "indextv") {
                 window.location.replace("/indextv.html");
             } else if (paginaPrincipal !== "indexnew") {
                 window.location.replace("/");
@@ -432,9 +433,9 @@
 
         onSnapshot(doc(db, "configuracoes", "site"), (snap) => {
             if (!snap.exists()) return;
-            if (snap.data().paginaPrincipal === "indextv") {
+            if (location.hash !== "#cadastro" && snap.data().paginaPrincipal === "indextv") {
                 location.replace("/indextv.html");
-            } else if (snap.data().paginaPrincipal !== "indexnew") {
+            } else if (location.hash !== "#cadastro" && snap.data().paginaPrincipal !== "indexnew") {
                 location.replace("/");
             }
         });
@@ -972,5 +973,15 @@
       }
       gerenciarVisitas();
     </script>
+
+<script>
+  // Chegou pelo botao Teste Gratis (#cadastro): abre o formulario direto
+  window.addEventListener('load', function(){
+    if (location.hash === '#cadastro') {
+      var sec = document.getElementById('cadastro');
+      if (sec) { sec.classList.add('form-aberto'); sec.style.display='block'; setTimeout(function(){ sec.scrollIntoView({behavior:'smooth'}); }, 300); }
+    }
+  });
+</script>
 </body>
 </html>
