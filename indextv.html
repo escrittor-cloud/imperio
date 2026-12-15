@@ -84,155 +84,6 @@
   @media (max-width:1020px){.layout{grid-template-columns:1fr}}
 
 
-  /* ---------- publis no intervalo entre episódios ----------
-     Config vem do admin (campo publisWebTV em configuracoes/site, a
-     mesma leitura dos patrocínios). Sem publis configuradas, ou com
-     qualquer erro, o canal funciona exatamente como antes. */
-  var publisConfig = null;
-  var publiPlaying = false;
-  var singleMode = false;
-  var publiQueue = [];
-  var publiAfterIndex = 0;
-  var publiTimers = [];
-  var lastPubliId = null;
-
-  function setPublisConfig(config) {
-    if (!config || typeof config !== "object") { publisConfig = null; return; }
-    var itens = Array.isArray(config.itens) ? config.itens.filter(function (it) {
-      return it && it.ativo === true && httpUrl(it.videoUrl);
-    }) : [];
-    publisConfig = {
-      ativo: config.ativo === true,
-      porIntervalo: config.porIntervalo === 2 ? 2 : 1,
-      itens: itens
-    };
-  }
-  function publisEnabled() {
-    return !!(publisConfig && publisConfig.ativo && publisConfig.itens.length);
-  }
-  function eligiblePublis(epIndex) {
-    if (!publisEnabled()) return [];
-    var key = "ep" + (epIndex + 1);
-    var isLast = epIndex === episodes.length - 1;
-    return publisConfig.itens.filter(function (it) {
-      var onde = Array.isArray(it.onde) ? it.onde : [];
-      return onde.indexOf(key) >= 0 || onde.indexOf("todos") >= 0 ||
-             (isLast && onde.indexOf("loop") >= 0);
-    }).sort(function (a, b) {
-      return (Number(a.ordem) || 99) - (Number(b.ordem) || 99);
-    });
-  }
-  function pickPublis(epIndex) {
-    var eligible = eligiblePublis(epIndex);
-    if (!eligible.length) return [];
-    var start = 0;
-    for (var i = 0; i < eligible.length; i++) {
-      if (eligible[i].id === lastPubliId) { start = i + 1; break; }
-    }
-    var picked = [];
-    var n = Math.min(publisConfig.porIntervalo, eligible.length);
-    for (var k = 0; k < n; k++) picked.push(eligible[(start + k) % eligible.length]);
-    return picked;
-  }
-  function publiEl(id) { return document.getElementById(id); }
-  function clearPubliTimers() {
-    publiTimers.forEach(clearTimeout);
-    publiTimers = [];
-  }
-  function hidePubliOverlay() {
-    var ov = publiEl("publiOverlay");
-    var vid = publiEl("publiVideo");
-    if (vid) { try { vid.pause(); } catch (e) {} vid.removeAttribute("src"); try { vid.load(); } catch (e) {} }
-    if (ov) { ov.classList.remove("show"); ov.hidden = true; }
-  }
-  function cancelPubliBlock() {
-    if (!publiPlaying) return;
-    publiPlaying = false;
-    publiQueue = [];
-    clearPubliTimers();
-    hidePubliOverlay();
-  }
-  function finishPubliBlock() {
-    var next = publiAfterIndex;
-    publiPlaying = false;
-    publiQueue = [];
-    clearPubliTimers();
-    hidePubliOverlay();
-    playEpisode(next);
-  }
-  function maybeStartPubliBlock(epIndex) {
-    var picked = [];
-    try { picked = pickPublis(epIndex); } catch (e) { picked = []; }
-    if (!picked.length) return false;
-    publiPlaying = true;
-    publiQueue = picked.slice();
-    publiAfterIndex = nextIndex(epIndex);
-    try { if (player && player.pauseVideo) player.pauseVideo(); } catch (e) {}
-    document.getElementById("nowLabel").textContent = "Intervalo comercial";
-    document.getElementById("nowNext").innerHTML =
-      "A seguir: <strong>" + escapeHtml(epLabel(publiAfterIndex)) + "</strong>";
-    playNextPubli();
-    return true;
-  }
-  function playNextPubli() {
-    if (!publiPlaying) return;
-    var item = publiQueue.shift();
-    if (!item) { finishPubliBlock(); return; }
-    lastPubliId = item.id;
-    clearPubliTimers();
-    var ov = publiEl("publiOverlay"), vid = publiEl("publiVideo");
-    var skip = publiEl("publiSkip"), count = publiEl("publiCount");
-    var name = publiEl("publiName"), link = publiEl("publiLink");
-    var fill = publiEl("publiProgressFill");
-    if (!ov || !vid) { finishPubliBlock(); return; }
-    ov.hidden = false;
-    ov.classList.add("show");
-    name.textContent = item.nome || "Publicidade";
-    var href = httpUrl(item.link);
-    if (href) { link.href = href; link.hidden = false; } else { link.hidden = true; link.removeAttribute("href"); }
-    var pularApos = Math.max(0, Number(item.pularApos) || 0);
-    var duracaoMax = Math.max(5, Number(item.duracaoMax) || 30);
-    skip.hidden = pularApos <= 0;
-    skip.disabled = true;
-    skip.textContent = pularApos > 0 ? "Pular em " + pularApos + "s" : "Pular";
-    fill.style.width = "0%";
-    count.textContent = "";
-    var advanced = false;
-    function advance() {
-      if (advanced || !publiPlaying) return;
-      advanced = true;
-      playNextPubli();
-    }
-    skip.onclick = function () { if (!skip.disabled) advance(); };
-    vid.onended = advance;
-    vid.onerror = advance;
-    vid.ontimeupdate = function () {
-      if (!publiPlaying) return;
-      var dur = vid.duration && isFinite(vid.duration) ? Math.min(vid.duration, duracaoMax) : duracaoMax;
-      var t = vid.currentTime || 0;
-      fill.style.width = Math.min(100, (t / dur) * 100) + "%";
-      count.textContent = Math.max(0, Math.ceil(dur - t)) + "s";
-      if (pularApos > 0) {
-        if (t >= pularApos) { skip.disabled = false; skip.textContent = "Pular ▸"; }
-        else { skip.textContent = "Pular em " + Math.ceil(pularApos - t) + "s"; }
-      }
-      if (t >= duracaoMax) advance();
-    };
-    /* Segurança: MP4 que não carrega em ~6s não trava a maratona. */
-    publiTimers.push(setTimeout(function () {
-      if (vid.readyState < 3) advance();
-    }, 6000));
-    publiTimers.push(setTimeout(advance, (duracaoMax + 2) * 1000));
-    vid.src = httpUrl(item.videoUrl);
-    var promise = vid.play();
-    if (promise && promise.catch) promise.catch(function () {
-      /* Autoplay bloqueado: tenta mudo; se nem assim, avança. */
-      vid.muted = true;
-      var retry = vid.play();
-      if (retry && retry.catch) retry.catch(advance);
-    });
-  }
-
   /* ---------- player ---------- */
   /* Moldura de TV ligada: degradê dourado → azul/ciano do Super Stream
      com brilho leve ao redor — o player é o bloco principal da página. */
@@ -791,6 +642,156 @@
   var playerReady = false;
   var playlistReady = false;
   var pendingIndex = null;
+
+  /* ---------- publis no intervalo entre episódios ----------
+     Config vem do admin (campo publisWebTV em configuracoes/site, a
+     mesma leitura dos patrocínios). Sem publis configuradas, ou com
+     qualquer erro, o canal funciona exatamente como antes. */
+  var publisConfig = null;
+  var publiPlaying = false;
+  var singleMode = false;
+  var publiQueue = [];
+  var publiAfterIndex = 0;
+  var publiTimers = [];
+  var lastPubliId = null;
+
+  function setPublisConfig(config) {
+    if (!config || typeof config !== "object") { publisConfig = null; return; }
+    var itens = Array.isArray(config.itens) ? config.itens.filter(function (it) {
+      return it && it.ativo === true && httpUrl(it.videoUrl);
+    }) : [];
+    publisConfig = {
+      ativo: config.ativo === true,
+      porIntervalo: config.porIntervalo === 2 ? 2 : 1,
+      itens: itens
+    };
+  }
+  function publisEnabled() {
+    return !!(publisConfig && publisConfig.ativo && publisConfig.itens.length);
+  }
+  function eligiblePublis(epIndex) {
+    if (!publisEnabled()) return [];
+    var key = "ep" + (epIndex + 1);
+    var isLast = epIndex === episodes.length - 1;
+    return publisConfig.itens.filter(function (it) {
+      var onde = Array.isArray(it.onde) ? it.onde : [];
+      return onde.indexOf(key) >= 0 || onde.indexOf("todos") >= 0 ||
+             (isLast && onde.indexOf("loop") >= 0);
+    }).sort(function (a, b) {
+      return (Number(a.ordem) || 99) - (Number(b.ordem) || 99);
+    });
+  }
+  function pickPublis(epIndex) {
+    var eligible = eligiblePublis(epIndex);
+    if (!eligible.length) return [];
+    var start = 0;
+    for (var i = 0; i < eligible.length; i++) {
+      if (eligible[i].id === lastPubliId) { start = i + 1; break; }
+    }
+    var picked = [];
+    var n = Math.min(publisConfig.porIntervalo, eligible.length);
+    for (var k = 0; k < n; k++) picked.push(eligible[(start + k) % eligible.length]);
+    return picked;
+  }
+  function publiEl(id) { return document.getElementById(id); }
+  function clearPubliTimers() {
+    publiTimers.forEach(clearTimeout);
+    publiTimers = [];
+  }
+  function hidePubliOverlay() {
+    var ov = publiEl("publiOverlay");
+    var vid = publiEl("publiVideo");
+    if (vid) { try { vid.pause(); } catch (e) {} vid.removeAttribute("src"); try { vid.load(); } catch (e) {} }
+    if (ov) { ov.classList.remove("show"); ov.hidden = true; }
+  }
+  function cancelPubliBlock() {
+    if (!publiPlaying) return;
+    publiPlaying = false;
+    publiQueue = [];
+    clearPubliTimers();
+    hidePubliOverlay();
+  }
+  function finishPubliBlock() {
+    var next = publiAfterIndex;
+    publiPlaying = false;
+    publiQueue = [];
+    clearPubliTimers();
+    hidePubliOverlay();
+    playEpisode(next);
+  }
+  function maybeStartPubliBlock(epIndex) {
+    var picked = [];
+    try { picked = pickPublis(epIndex); } catch (e) { picked = []; }
+    if (!picked.length) return false;
+    publiPlaying = true;
+    publiQueue = picked.slice();
+    publiAfterIndex = nextIndex(epIndex);
+    try { if (player && player.pauseVideo) player.pauseVideo(); } catch (e) {}
+    document.getElementById("nowLabel").textContent = "Intervalo comercial";
+    document.getElementById("nowNext").innerHTML =
+      "A seguir: <strong>" + escapeHtml(epLabel(publiAfterIndex)) + "</strong>";
+    playNextPubli();
+    return true;
+  }
+  function playNextPubli() {
+    if (!publiPlaying) return;
+    var item = publiQueue.shift();
+    if (!item) { finishPubliBlock(); return; }
+    lastPubliId = item.id;
+    clearPubliTimers();
+    var ov = publiEl("publiOverlay"), vid = publiEl("publiVideo");
+    var skip = publiEl("publiSkip"), count = publiEl("publiCount");
+    var name = publiEl("publiName"), link = publiEl("publiLink");
+    var fill = publiEl("publiProgressFill");
+    if (!ov || !vid) { finishPubliBlock(); return; }
+    ov.hidden = false;
+    ov.classList.add("show");
+    name.textContent = item.nome || "Publicidade";
+    var href = httpUrl(item.link);
+    if (href) { link.href = href; link.hidden = false; } else { link.hidden = true; link.removeAttribute("href"); }
+    var pularApos = Math.max(0, Number(item.pularApos) || 0);
+    var duracaoMax = Math.max(5, Number(item.duracaoMax) || 30);
+    skip.hidden = pularApos <= 0;
+    skip.disabled = true;
+    skip.textContent = pularApos > 0 ? "Pular em " + pularApos + "s" : "Pular";
+    fill.style.width = "0%";
+    count.textContent = "";
+    var advanced = false;
+    function advance() {
+      if (advanced || !publiPlaying) return;
+      advanced = true;
+      playNextPubli();
+    }
+    skip.onclick = function () { if (!skip.disabled) advance(); };
+    vid.onended = advance;
+    vid.onerror = advance;
+    vid.ontimeupdate = function () {
+      if (!publiPlaying) return;
+      var dur = vid.duration && isFinite(vid.duration) ? Math.min(vid.duration, duracaoMax) : duracaoMax;
+      var t = vid.currentTime || 0;
+      fill.style.width = Math.min(100, (t / dur) * 100) + "%";
+      count.textContent = Math.max(0, Math.ceil(dur - t)) + "s";
+      if (pularApos > 0) {
+        if (t >= pularApos) { skip.disabled = false; skip.textContent = "Pular ▸"; }
+        else { skip.textContent = "Pular em " + Math.ceil(pularApos - t) + "s"; }
+      }
+      if (t >= duracaoMax) advance();
+    };
+    /* Segurança: MP4 que não carrega em ~6s não trava a maratona. */
+    publiTimers.push(setTimeout(function () {
+      if (vid.readyState < 3) advance();
+    }, 6000));
+    publiTimers.push(setTimeout(advance, (duracaoMax + 2) * 1000));
+    vid.src = httpUrl(item.videoUrl);
+    var promise = vid.play();
+    if (promise && promise.catch) promise.catch(function () {
+      /* Autoplay bloqueado: tenta mudo; se nem assim, avança. */
+      vid.muted = true;
+      var retry = vid.play();
+      if (retry && retry.catch) retry.catch(advance);
+    });
+  }
+
   var errorStreak = 0;
 
   function epLabel(i) { return "Ep " + pad(i + 1) + " \u2014 " + episodes[i].title; }
