@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <script>
+    // REDIRECIONAMENTO INSTANTANEO (cache local): nao espera o Firebase
+    try {
+      var _pp = localStorage.getItem('paginaPrincipal_cache');
+      if (_pp === 'indextv') location.replace('/indextv.html');
+      else if (_pp === 'index') location.replace('/');
+    } catch (e) {}
+  </script>
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 
@@ -30,6 +38,7 @@
 
             const snap = await getDoc(doc(db, "configuracoes", "site"));
             const paginaPrincipal = snap.exists() ? snap.data().paginaPrincipal : "";
+            try { localStorage.setItem('paginaPrincipal_cache', paginaPrincipal || 'index'); } catch (e) {}
             if (paginaPrincipal === "indextv") {
                 window.location.replace("/indextv.html");
             } else if (paginaPrincipal !== "indexnew") {

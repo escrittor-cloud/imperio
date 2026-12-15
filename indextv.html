@@ -11,24 +11,29 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#050914;
-    --bg2:#081126;
-    --panel:#0b1730;
-    --panel2:#0e1e3f;
-    --line:rgba(120,170,255,.18);
+    /* Fundo bem escuro e quase neutro; os blocos são cartões um tom
+       mais claros, com borda visível — é o contraste fundo × cartão
+       que separa player, patrocínios e grade. */
+    --bg:#0a0a12;
+    --bg2:#0d0d1a;
+    --panel:#16162a;
+    --panel2:#1d1d36;
+    --line:rgba(154,164,255,.34);
+    --line-soft:rgba(154,164,255,.18);
     --ink:#f2f6ff;
-    --muted:#9db4d8;
+    --muted:#a7b3d4;
     --gold:#ffd200;
     --cyan:#00e5ff;
     --navy:#0b2e6b;
     --red:#ff2d3f;
+    --card-shadow:0 18px 44px rgba(0,0,0,.5);
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
     margin:0;background:
-      radial-gradient(1100px 520px at 85% -10%, rgba(0,229,255,.14), transparent 60%),
-      radial-gradient(900px 600px at -10% 0%, rgba(11,46,107,.75), transparent 62%),
+      radial-gradient(1000px 460px at 85% -12%, rgba(0,229,255,.07), transparent 60%),
+      radial-gradient(820px 520px at -12% 0%, rgba(11,46,107,.4), transparent 62%),
       linear-gradient(180deg,var(--bg2),var(--bg) 340px);
     color:var(--ink);
     font-family:"Barlow",system-ui,sans-serif;
@@ -41,8 +46,8 @@
 
   /* ---------- topo do canal ---------- */
   header.top{
-    border-bottom:1px solid var(--line);
-    background:rgba(5,9,20,.72);backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,210,0,.28);
+    background:rgba(10,10,18,.85);backdrop-filter:blur(10px);
     position:sticky;top:0;z-index:30;
   }
   .top-in{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap}
@@ -74,15 +79,24 @@
   .clock .date{color:var(--muted);font-size:12px;font-weight:600;text-transform:capitalize}
 
   /* ---------- layout ---------- */
-  main{padding:22px 0 8px}
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:22px;align-items:start}
+  main{padding:26px 0 8px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:26px;align-items:start}
   @media (max-width:1020px){.layout{grid-template-columns:1fr}}
 
   /* ---------- player ---------- */
+  /* Moldura de TV ligada: degradê dourado → azul/ciano do Super Stream
+     com brilho leve ao redor — o player é o bloco principal da página. */
   .screen{
-    position:relative;border-radius:18px;overflow:hidden;background:#000;
-    border:1px solid var(--line);
-    box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 6px rgba(11,46,107,.25);
+    position:relative;border-radius:20px;overflow:hidden;
+    border:3px solid transparent;
+    background:
+      linear-gradient(#000,#000) padding-box,
+      linear-gradient(135deg,var(--gold) 0%,#ff9d00 30%,var(--navy) 68%,var(--cyan) 100%) border-box;
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,.6),
+      0 0 38px rgba(255,210,0,.22),
+      0 0 70px rgba(0,229,255,.12),
+      0 28px 64px rgba(0,0,0,.62);
     aspect-ratio:16/9;
   }
   .screen iframe,.screen #player{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -140,8 +154,9 @@
 
   /* barra do episódio atual */
   .nowbar{
-    margin-top:16px;background:linear-gradient(180deg,var(--panel2),var(--panel));
-    border:1px solid var(--line);border-radius:16px;padding:16px 18px;
+    margin-top:20px;background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:18px;padding:18px 20px;
+    box-shadow:var(--card-shadow);
   }
   .now-top{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
   .now-label{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}
@@ -171,19 +186,29 @@
   /* ---------- grade ---------- */
   .grade{
     background:linear-gradient(180deg,var(--panel2),var(--panel));
-    border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    border:1px solid var(--line);border-radius:18px;overflow:hidden;
+    box-shadow:var(--card-shadow);
   }
-  .grade-head{padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+  .grade-head{padding:18px 20px 14px;border-bottom:1px solid var(--line)}
   .grade-head h2{
     font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.05em;
     font-size:26px;margin:0;line-height:1;
+    display:flex;align-items:center;gap:12px;
+  }
+  .grade-head h2::before{
+    content:"";width:5px;height:24px;border-radius:3px;flex:0 0 5px;
+    background:linear-gradient(180deg,var(--gold),#ff9d00);
+  }
+  .grade-head h2::after{
+    content:"";flex:1;height:1px;
+    background:linear-gradient(90deg,var(--line),transparent);
   }
   .grade-head p{margin:5px 0 0;color:var(--muted);font-size:14px;font-weight:500}
-  .ep-list{list-style:none;margin:0;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .ep-list{list-style:none;margin:0;padding:12px;display:flex;flex-direction:column;gap:10px}
   @media (min-width:1021px){.ep-list{max-height:calc(100vh - 250px);overflow:auto}}
   .ep{
     display:flex;gap:12px;align-items:center;width:100%;text-align:left;
-    background:rgba(120,170,255,.05);border:1px solid transparent;border-radius:12px;
+    background:rgba(10,10,18,.45);border:1px solid var(--line-soft);border-radius:12px;
     padding:9px;color:var(--ink);min-height:72px;
     transition:background .15s ease,border-color .15s ease;
   }
@@ -219,47 +244,74 @@
   .grade-foot{padding:12px 18px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;font-weight:500;line-height:1.45}
 
   /* ---------- links rápidos ---------- */
-  .quicklinks{padding:16px 0 2px}
-  .quicklinks nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+  /* Teste Grátis manda na barra; os outros links são discretos
+     (fundo transparente, borda fina) para não competir com o player. */
+  .quicklinks{padding:18px 0 2px}
+  .quicklinks nav{display:grid;grid-template-columns:1.7fr repeat(6,minmax(0,1fr));gap:10px;align-items:stretch}
   .qlink{
-    display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;
-    text-decoration:none;font-weight:700;font-size:15px;text-align:center;
-    border:1px solid var(--line);border-radius:13px;padding:10px 12px;
-    background:linear-gradient(180deg,var(--panel2),var(--panel));
-    transition:border-color .15s ease,background .15s ease;
+    display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;
+    text-decoration:none;font-weight:600;font-size:14px;text-align:center;color:var(--muted);
+    border:1px solid var(--line-soft);border-radius:999px;padding:8px 10px;
+    background:rgba(22,22,42,.35);
+    transition:border-color .15s ease,background .15s ease,color .15s ease;
   }
-  .qlink:hover,.qlink:focus-visible{border-color:rgba(0,229,255,.6);background:rgba(120,170,255,.16);outline:none}
-  .qlink svg{width:20px;height:20px;flex:0 0 20px}
+  .qlink:hover,.qlink:focus-visible{border-color:rgba(0,229,255,.55);background:rgba(22,22,42,.8);color:var(--ink);outline:none}
+  .qlink svg{width:17px;height:17px;flex:0 0 17px;opacity:.9}
   .qlink.teste{
     background:linear-gradient(145deg,var(--gold),#ff9d00);color:#1a1200;border-color:transparent;
-    font-family:"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.05em;text-transform:uppercase;font-size:19px;
-    box-shadow:0 8px 26px rgba(255,157,0,.35);
+    font-family:"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.05em;text-transform:uppercase;font-size:21px;
+    border-radius:14px;min-height:56px;padding:12px 18px;
+    box-shadow:0 10px 30px rgba(255,157,0,.38);
   }
-  .qlink.teste:hover,.qlink.teste:focus-visible{filter:brightness(1.07);background:linear-gradient(145deg,var(--gold),#ff9d00)}
-  .qlink.whats{border-color:rgba(37,211,102,.55)}
-  @media (max-width:1020px){.quicklinks nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .qlink.teste svg{width:22px;height:22px;flex-basis:22px;opacity:1}
+  .qlink.teste:hover,.qlink.teste:focus-visible{filter:brightness(1.07);background:linear-gradient(145deg,var(--gold),#ff9d00);color:#1a1200}
+  .qlink.whats{border-color:rgba(37,211,102,.4)}
+  @media (max-width:1020px){
+    .quicklinks nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .qlink.teste{grid-column:span 3}
+  }
   @media (max-width:560px){
-    .quicklinks{padding-top:12px}
-    .quicklinks nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .quicklinks{padding-top:14px}
+    .quicklinks nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     .qlink.teste{grid-column:span 2;min-height:56px}
+    .qlink{font-size:13.5px}
   }
 
   /* ---------- patrocínio (mesma fonte do Império) ---------- */
-  .sponsors{padding:20px 0 2px}
+  /* A seção inteira é um cartão (via ::before, alinhado à coluna do
+     conteúdo) e cada anúncio é um cartão dentro dele, com respiro. */
+  .sponsors{position:relative;margin-top:26px;padding:20px 38px 22px}
+  .sponsors::before{
+    content:"";position:absolute;inset:0 20px;z-index:-1;
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--card-shadow);
+  }
   .sponsors[hidden]{display:none}
-  .sponsors-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .sponsors-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
   .sponsors h2{
     font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.05em;
     font-size:26px;margin:0;line-height:1;
+    display:flex;align-items:center;gap:12px;
+  }
+  .sponsors h2::before{
+    content:"";width:5px;height:24px;border-radius:3px;flex:0 0 5px;
+    background:linear-gradient(180deg,var(--gold),#ff9d00);
+  }
+  .sponsors-head::after{
+    content:"";flex:1;height:1px;
+    background:linear-gradient(90deg,var(--line),transparent);
   }
   .sponsors .seal{
-    background:var(--gold);color:#1a1200;font-size:11px;font-weight:800;letter-spacing:.16em;
-    padding:5px 11px;border-radius:999px;text-transform:uppercase;
+    background:transparent;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.18em;
+    border:1px solid var(--line-soft);
+    padding:4px 10px;border-radius:999px;text-transform:uppercase;
   }
-  .sponsor-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .sponsor-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
   .sponsor-card{
     display:block;text-decoration:none;border-radius:14px;overflow:hidden;
-    border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);background:rgba(10,10,18,.55);
+    box-shadow:0 10px 26px rgba(0,0,0,.42);
     transition:border-color .15s ease;
   }
   a.sponsor-card:hover,a.sponsor-card:focus-visible{border-color:rgba(255,210,0,.65);outline:none}
@@ -270,20 +322,23 @@
   }
   .sponsor-media img.active{opacity:1}
   .sponsor-title{
-    display:block;padding:10px 12px;
+    display:block;padding:10px 12px;background:rgba(22,22,42,.65);
+    border-top:1px solid var(--line-soft);
     font-family:"Barlow Condensed",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
     font-size:18px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   @media (max-width:1020px){.sponsor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:560px){
+    .sponsors{padding:16px 28px 18px;margin-top:20px}
+    .sponsors::before{inset:0 14px;border-radius:16px}
     .sponsor-grid{gap:10px}
     .sponsor-title{font-size:16px;padding:8px 10px}
   }
 
   /* ---------- letreiro ---------- */
   .ticker{
-    margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
-    background:rgba(11,46,107,.4);overflow:hidden;white-space:nowrap;
+    margin-top:28px;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);
+    background:rgba(22,22,42,.55);overflow:hidden;white-space:nowrap;
   }
   .ticker-in{
     display:inline-block;padding:9px 0;
@@ -306,12 +361,12 @@
   .foot-in p.visitors span{color:var(--gold);font-variant-numeric:tabular-nums}
   .social{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
   .social a{
-    display:inline-flex;align-items:center;gap:9px;min-height:44px;
-    text-decoration:none;font-weight:700;font-size:14.5px;
-    border:1px solid var(--line);border-radius:999px;padding:9px 17px;
-    background:rgba(120,170,255,.07);
+    display:inline-flex;align-items:center;gap:8px;min-height:40px;
+    text-decoration:none;font-weight:600;font-size:13.5px;color:var(--muted);
+    border:1px solid var(--line-soft);border-radius:999px;padding:8px 15px;
+    background:rgba(22,22,42,.35);
   }
-  .social a:hover{border-color:rgba(0,229,255,.55);background:rgba(120,170,255,.14)}
+  .social a:hover{border-color:rgba(0,229,255,.55);background:rgba(22,22,42,.8);color:var(--ink)}
   .social svg{width:18px;height:18px;flex:0 0 18px}
   @media (max-width:560px){
     .wrap{padding:0 14px}
@@ -1030,5 +1085,16 @@
     atualizarContadorVisitas();
   })();
 </script>
+
+  <script>
+    // Atualiza o cache da pagina inicial sem redirecionar (link direto da Web TV sempre abre)
+    fetch('https://firestore.googleapis.com/v1/projects/imperio-25340/databases/(default)/documents/configuracoes/site')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var v = d && d.fields && d.fields.paginaPrincipal && d.fields.paginaPrincipal.stringValue;
+        if (v) localStorage.setItem('paginaPrincipal_cache', v);
+      })
+      .catch(function () {});
+  </script>
 </body>
 </html>
