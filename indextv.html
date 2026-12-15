@@ -2,9 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAFDUlEQVR4nO3dy20bZxSG4VEQGTCQpdJBenAz6SD1uAM34x7SQbz0ylk4i4gxQ5ESZ+ac/zLneXaGYV6A7+XPm6WHx/dP3xco6qfeNwB6EgClCYDSBEBpAqA0AVCaAChNAJQmAEoTAKUJgNIEQGkCoDQBNPb3n3/t+ntiCaCh07hvjfytvyeeABq5HPXaP5NDAA1sfcQXQb4H/yMsV8SIH3/7NeCWcI0TIFHUI7iTII8AkkSPVgQ5BJAga6wiiCeAYNkjFUEsAQRqNU4RxBFAkNajFEEMAQToNUYR7CeAnXqPsPf1z04AO4zyIZcIthPARpHjF0E/Atgg45FfBH0IYKXMpz0iaE8AK7R4zi+CtgRwp5YveEXQjgDu0OPdHhG0IYA39HyrUwT5BPCKEd7nF0EuAdwwwvgjL0cE1wngipHGH3l5InhJABdGHH/k5Yrg/wRwZuTxR16+CH4QwLMZxh95PSL4lwCWucYfeX0iEMCU44+83uoRlA5g5vFHXn/lCMoGcITxn4hgu5IBHGn8JyLYplwARxz/iQjWKxXAkcd/IoJ1hvnp0N8+f+l9E2js3Yen3jehbwBGz0mvGLoEYPjc0jqEpgEYPvdqFUKzF8HGzxqt9tIkAONnixa7SQ/A+Nkjez+pARg/ETJ3lBaA8RMpa08pARg/GTJ2VeqrEHApPACP/mSK3tfPoZcW4Jff/+h9E0j29dPH3jfhP6GfBO+p0/Dr2RNC1CfF3QMwfLaEEBWAF8GUFhaAR3+22rKDqBfDTgBK6xaAR3/O9dqDE4DSBEBpAqA0AVCaAChNADuN9L0W1hNAgK+fPgphUgIIJIT5CCCBEOYhgEQiGJ8AkjkNxiaARoQwJgE0JoSxCKATIYxBAJ0JoS8BDEIEfQhgIE6D9gQwICG0I4CBCSGfACYghDwCmIgQ4glgQiKII4BJOQ1iCGByQthHAAchhG0EcDBCWEcAByWE+wjg4ETwOgEU4DS4TQCFCOElARQkhB+G+y2R5PO7GX4QQCGG/5IACjD827wGODjjf50T4KAM/z4COBjDX0cAB2H42whgcoa/jwAmZfgxvAs0IeOP4wSYiOHHE8AEDD+PAAZm+PkEMCDDb0cAAzH89rwLNAjj78MJ0Jnh9yWATgx/DAJozPDHIoBGDH9MAkhm+GPzLlAi4x+fEyCB4c9DAIEMfz4CCGD48/IaYCfjn5sAKE0AlCYAShMApQmA0roF4OfTc67XHpwAlBYWwLsPT6v/jVOAZdm2gy17u8YJQGkPj++fvkdd2LfPXzb/W5+o1rPnGUDUCRAawLLsi2BZhFDB3qe+UeNflgEDgLdEBhD+GiDyxsGl6H15EUxpKQE4BciQsau0E0AERMraU+pTIBEQIXNH6a8BRMAe2ftp8iJYBGzRYjfN3gUSAWu02kv4B2H38GEZt7R+oOwSwIkQOOn1DKFrAOfEUM8IT4uHCQB68FUIShMApQmA0gRAaQKgNAFQmgAoTQCUJgBKEwClCYDSBEBpfkvkDUf8duoI374cjRPgiiOOf1mOe7/2EMCFo4/k6PdvLQGcqTKOKvfzHgJ4Vm0U1e7vLQKgNAFQmgAoTQCUJoBn1T4kqnZ/bxHAmSqjqHI/7yGAC0cfx9Hv31oCuOKoIznq/drDT4ajNCcApQmA0gRAaQKgNAFQmgAoTQCUJgBKEwClCYDSBEBpAqA0AVCaAChNAJQmAEoTAKUJgNL+AQIs7O0oxpQUAAAAAElFTkSuQmCC" />
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAFDUlEQVR4nO3dy20bZxSG4VEQGTCQpdJBenAz6SD1uAM34x7SQbz0ylk4i4gxQ5ESZ+ac/zLneXaGYV6A7+XPm6WHx/dP3xco6qfeNwB6EgClCYDSBEBpAqA0AVCaAChNAJQmAEoTAKUJgNIEQGkCoDQBNPb3n3/t+ntiCaCh07hvjfytvyeeABq5HPXaP5NDAA1sfcQXQb4H/yMsV8SIH3/7NeCWcI0TIFHUI7iTII8AkkSPVgQ5BJAga6wiiCeAYNkjFUEsAQRqNU4RxBFAkNajFEEMAQToNUYR7CeAnXqPsPf1z04AO4zyIZcIthPARpHjF0E/Atgg45FfBH0IYKXMpz0iaE8AK7R4zi+CtgRwp5YveEXQjgDu0OPdHhG0IYA39HyrUwT5BPCKEd7nF0EuAdwwwvgjL0cE1wngipHGH3l5InhJABdGHH/k5Yrg/wRwZuTxR16+CH4QwLMZxh95PSL4lwCWucYfeX0iEMCU44+83uoRlA5g5vFHXn/lCMoGcITxn4hgu5IBHGn8JyLYplwARxz/iQjWKxXAkcd/IoJ1hvnp0N8+f+l9E2js3Yen3jehbwBGz0mvGLoEYPjc0jqEpgEYPvdqFUKzF8HGzxqt9tIkAONnixa7SQ/A+Nkjez+pARg/ETJ3lBaA8RMpa08pARg/GTJ2VeqrEHApPACP/mSK3tfPoZcW4Jff/+h9E0j29dPH3jfhP6GfBO+p0/Dr2RNC1CfF3QMwfLaEEBWAF8GUFhaAR3+22rKDqBfDTgBK6xaAR3/O9dqDE4DSBEBpAqA0AVCaAChNADuN9L0W1hNAgK+fPgphUgIIJIT5CCCBEOYhgEQiGJ8AkjkNxiaARoQwJgE0JoSxCKATIYxBAJ0JoS8BDEIEfQhgIE6D9gQwICG0I4CBCSGfACYghDwCmIgQ4glgQiKII4BJOQ1iCGByQthHAAchhG0EcDBCWEcAByWE+wjg4ETwOgEU4DS4TQCFCOElARQkhB+G+y2R5PO7GX4QQCGG/5IACjD827wGODjjf50T4KAM/z4COBjDX0cAB2H42whgcoa/jwAmZfgxvAs0IeOP4wSYiOHHE8AEDD+PAAZm+PkEMCDDb0cAAzH89rwLNAjj78MJ0Jnh9yWATgx/DAJozPDHIoBGDH9MAkhm+GPzLlAi4x+fEyCB4c9DAIEMfz4CCGD48/IaYCfjn5sAKE0AlCYAShMApQmA0roF4OfTc67XHpwAlBYWwLsPT6v/jVOAZdm2gy17u8YJQGkPj++fvkdd2LfPXzb/W5+o1rPnGUDUCRAawLLsi2BZhFDB3qe+UeNflgEDgLdEBhD+GiDyxsGl6H15EUxpKQE4BciQsau0E0AERMraU+pTIBEQIXNH6a8BRMAe2ftp8iJYBGzRYjfN3gUSAWu02kv4B2H38GEZt7R+oOwSwIkQOOn1DKFrAOfEUM8IT4uHCQB68FUIShMApQmA0gRAaQKgNAFQmgAoTQCUJgBKEwClCYDSBEBpfkvkDUf8duoI374cjRPgiiOOf1mOe7/2EMCFo4/k6PdvLQGcqTKOKvfzHgJ4Vm0U1e7vLQKgNAFQmgAoTQCUJoBn1T4kqnZ/bxHAmSqjqHI/7yGAC0cfx9Hv31oCuOKoIznq/drDT4ajNCcApQmA0gRAaQKgNAFQmgAoTQCUJgBKEwClCYDSBEBpAqA0AVCaAChNAJQmAEoTAKUJgNL+AQIs7O0oxpQUAAAAAElFTkSuQmCC" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<link rel="icon" href="data:," />
 <title>Rede Ativa — Web TV Super Stream</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -874,6 +875,20 @@
     document.getElementById("ticker").innerHTML = text + text;
   }
 
+  /* Vídeo privado/apagado na playlist sai da grade: o episódio
+     seguinte assume o número dele e a maratona não trava. */
+  function removeUnavailable(id) {
+    var idx = -1;
+    for (var k = 0; k < episodes.length; k++) if (episodes[k].id === id) idx = k;
+    if (idx < 0 || episodes.length <= 1) return;
+    episodes.splice(idx, 1);
+    if (current > idx) current--;
+    if (current >= episodes.length) current = 0;
+    renderGrade();
+    refreshUI();
+    buildTicker();
+  }
+
   /* ---------- títulos reais via oEmbed ---------- */
   function fetchTitles() {
     episodes.forEach(function (ep, i) {
@@ -885,6 +900,7 @@
         .then(function (data) {
           if (!data || !data.title) return;
           if (!episodes[i] || episodes[i].id !== id) return; /* grade já mudou */
+          if (/^(private|deleted) video$/i.test(String(data.title).trim())) { removeUnavailable(id); return; }
           var t = cleanTitle(data.title);
           if (!t || t === episodes[i].title) return;
           episodes[i].title = t;
@@ -898,14 +914,14 @@
           refreshUI();
           buildTicker();
         })
-        .catch(function () { /* mantém o título conhecido */ });
+        .catch(function () { removeUnavailable(id); });
     });
   }
 
   /* ---------- playlist -> grade ---------- */
   function applyPlaylistIds(ids) {
     episodes = ids.map(function (id, i) {
-      return { id: id, title: fallbackTitle(id) || ("Episódio " + pad(i + 1)) };
+      return { id: id, playlistIndex: i, title: fallbackTitle(id) || ("Episódio " + pad(i + 1)) };
     });
     if (current >= episodes.length) current = 0;
     renderGrade();
@@ -918,7 +934,7 @@
     if (pendingIndex === null || !playerReady) return;
     var i = pendingIndex;
     pendingIndex = null;
-    if (player.playVideoAt) player.playVideoAt(i);
+    if (player.playVideoAt) player.playVideoAt(episodes[i] && episodes[i].playlistIndex != null ? episodes[i].playlistIndex : i);
     if (player.unMute) player.unMute();
   }
 
@@ -972,7 +988,7 @@
       if (player.unMute) player.unMute();
     } else if (playerReady && playlistReady && player.playVideoAt) {
       singleMode = false;
-      player.playVideoAt(i);
+      player.playVideoAt(episodes[i] && episodes[i].playlistIndex != null ? episodes[i].playlistIndex : i);
       if (player.unMute) player.unMute();
     } else {
       pendingIndex = i;
@@ -989,8 +1005,12 @@
     if (!playerReady || !player.getPlaylistIndex) return;
     var idx = -1;
     try { idx = player.getPlaylistIndex(); } catch (e) { idx = -1; }
-    if (idx >= 0 && idx < episodes.length && idx !== current) {
-      current = idx;
+    var mapped = -1;
+    for (var k = 0; k < episodes.length; k++) {
+      if ((episodes[k].playlistIndex != null ? episodes[k].playlistIndex : k) === idx) mapped = k;
+    }
+    if (mapped >= 0 && mapped !== current) {
+      current = mapped;
       refreshUI();
       resetProgress();
       scrollCurrent();
