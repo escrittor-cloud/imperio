@@ -224,8 +224,9 @@
         <h4>📺 Publis da Web TV (intervalo entre episódios)</h4>
         <p style="color:#aaa;font-size:12px;margin-bottom:12px;">
           Vídeos curtos (MP4) que tocam entre os episódios da Web TV Super Stream, sem subir para o YouTube.
-          Suba o MP4 no próprio repositório do site (GitHub) ou no Firebase e cole a URL dele aqui.
-          Vale ao clicar em <b>Salvar Todas as Alterações</b>. Para desligar tudo de uma vez, desmarque a caixa abaixo e salve.
+          Para enviar o vídeo, use o botão <b>📁 Enviar vídeo</b> dentro de cada publi: ele sobe o MP4 para o GitHub sozinho (pasta Publis) e preenche a URL automaticamente — não precisa subir manual.
+          Se preferir, também pode colar a URL de um MP4 já hospedado.
+          Vale ao clicar em <b>Salvar Todas as Alterações</b>. Para desligar tudo de uma vez, desmarque a caixa abaixo e salve. Episódio novo na playlist entra sozinho em “Todos os episódios” e no fim do loop — os checkboxes já vão até o Ep 20.
         </p>
         <label class="checkbox-container">
           <input type="checkbox" id="publis-ativo-geral">
@@ -2174,11 +2175,13 @@
     // ===== Publis da Web TV (intervalo entre episódios) =====
     // Salva no campo publisWebTV do mesmo doc configuracoes/site que a
     // Web TV (indextv.html) já lê. Sem publis = Web TV igual a hoje.
-    var PUBLI_ONDE_OPCOES = [
-      ['ep1','Depois do Ep 01'],['ep2','Depois do Ep 02'],['ep3','Depois do Ep 03'],
-      ['ep4','Depois do Ep 04'],['ep5','Depois do Ep 05'],['ep6','Depois do Ep 06'],
-      ['ep7','Depois do Ep 07'],['todos','Todos os episódios'],['loop','Só fim do loop']
-    ];
+    // Checkboxes gerados ate o Ep 20: episodio novo na playlist ja entra
+    // sozinho em "Todos" e no fim do loop, e o checkbox dele ja existe aqui.
+    var PUBLI_ONDE_OPCOES = [];
+    for (var _ep = 1; _ep <= 20; _ep++) {
+      PUBLI_ONDE_OPCOES.push(['ep' + _ep, 'Depois do Ep ' + String(_ep).padStart(2, '0')]);
+    }
+    PUBLI_ONDE_OPCOES.push(['todos','Todos os episódios'],['loop','Só fim do loop']);
     function publiNovoId() { return 'publi-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,7); }
     function publiAtualizarVazio() {
       var lista = document.getElementById('publis-lista');
@@ -2208,8 +2211,13 @@
         '<label>Nome da publi:</label>' +
         '<input type="text" class="publi-nome" placeholder="Ex.: Hamburgueria Bacon">' +
         '<label>URL do vídeo MP4:</label>' +
-        '<input type="text" class="publi-video" placeholder="https://imperio-25340.web.app/publis/minha-publi.mp4">' +
-        '<p style="color:#888;font-size:11px;margin:4px 0 0;">Dica: suba o MP4 no próprio repositório do site (GitHub) ou no Firebase e cole a URL aqui. Vídeo curto e leve, de preferência 720p.</p>' +
+        '<div style="display:flex;gap:8px;align-items:stretch;">' +
+          '<input type="text" class="publi-video" placeholder="Envie pelo botão ao lado ou cole a URL do MP4" style="flex:1;">' +
+          '<button type="button" class="btn-sm publi-enviar-video" style="background:#333;color:#fff;padding:6px 12px;white-space:nowrap;">📁 Enviar vídeo</button>' +
+          '<input type="file" class="publi-video-file" accept="video/mp4,video/*" style="display:none;">' +
+        '</div>' +
+        '<span class="publi-upload-status" style="display:block;font-size:12px;margin-top:4px;"></span>' +
+        '<p style="color:#888;font-size:11px;margin:4px 0 0;">Dica: toque em 📁 Enviar vídeo e escolha o MP4 — ele vai para o GitHub (pasta Publis) e a URL é preenchida sozinha. Ou cole a URL de um MP4 já hospedado. Vídeo curto e leve, de preferência 720p e até uns 25MB.</p>' +
         '<label>Link ao clicar (opcional):</label>' +
         '<input type="text" class="publi-link" placeholder="https://... (WhatsApp, site do anunciante)">' +
         '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">' +
@@ -2240,6 +2248,49 @@
         copia.ativo = false;
         window.adicionarPubliWebTV(copia);
       });
+      // Envio do MP4 reutilizando a mesma infraestrutura dos outros uploads
+      // (uploadToGitHub/getGhToken, token já configurado) — pasta Publis.
+      var btnEnviarVideo = card.querySelector('.publi-enviar-video');
+      var inputVideoFile = card.querySelector('.publi-video-file');
+      var statusUpload = card.querySelector('.publi-upload-status');
+      btnEnviarVideo.addEventListener('click', function(){
+        if (typeof getGhToken === 'function' && !getGhToken() && typeof getGithubToken === 'function' && !getGithubToken()) {
+          alert('⚠️ Token do GitHub não configurado.\n\nCole o token na seção vermelha (topo de Promoções) e clique em Salvar no Banco.');
+          document.getElementById('github-token-input')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          document.getElementById('github-token-input')?.focus();
+          return;
+        }
+        inputVideoFile.click();
+      });
+      inputVideoFile.addEventListener('change', async function(){
+        var file = inputVideoFile.files && inputVideoFile.files[0];
+        inputVideoFile.value = '';
+        if (!file) return;
+        var tamanhoMB = file.size / (1024 * 1024);
+        if (tamanhoMB > 25) {
+          var seguir = confirm('⚠️ Este vídeo tem ' + tamanhoMB.toFixed(1) + 'MB.\n\nPubli boa é curtinha e leve (10 a 30 segundos, 720p, até uns 25MB): vídeo pesado demora para enviar e trava para quem assiste. O limite prático do envio é bem maior, mas o recomendado é comprimir antes.\n\nEnviar mesmo assim?');
+          if (!seguir) return;
+        }
+        btnEnviarVideo.disabled = true;
+        btnEnviarVideo.innerText = '⏳ Enviando...';
+        statusUpload.style.color = '#ffd200';
+        statusUpload.textContent = '⏳ Enviando ' + file.name + ' (' + tamanhoMB.toFixed(1) + 'MB) para o GitHub... não feche esta página.';
+        try {
+          var url = await uploadToGitHub(file, 'Publis');
+          card.querySelector('.publi-video').value = url;
+          statusUpload.style.color = '#25D366';
+          statusUpload.textContent = '✅ Vídeo enviado! URL preenchida acima. Agora marque onde toca, ative a publi e clique em Salvar Todas as Alterações.';
+          btnEnviarVideo.innerText = '✅ Enviado';
+          setTimeout(function(){ btnEnviarVideo.innerText = '📁 Enviar vídeo'; }, 2500);
+        } catch (e) {
+          console.error('Upload vídeo publi:', e);
+          statusUpload.style.color = '#ff6b6b';
+          statusUpload.textContent = '❌ Erro no envio: ' + (e.message || e);
+          alert('❌ Erro no envio do vídeo da publi:\n' + (e.message || e));
+          btnEnviarVideo.innerText = '📁 Enviar vídeo';
+        }
+        btnEnviarVideo.disabled = false;
+      });
       publiAtualizarVazio();
       return card;
     };
@@ -2266,7 +2317,7 @@
         { nome: 'Rede Ativa / Super Stream (exemplo)', videoUrl: '', link: 'https://www.youtube.com/@rede_ativa', ativo: false, ordem: 3, onde: ['loop'], pularApos: 5, duracaoMax: 30 }
       ];
       exemplos.forEach(function(e){ window.adicionarPubliWebTV(e); });
-      alert('3 publis de exemplo adicionadas (desativadas). Troque a URL do MP4 de cada uma, marque onde toca, ative e salve.');
+      alert('3 publis de exemplo adicionadas (desativadas). Em cada uma, toque em 📁 Enviar vídeo e escolha o MP4 (ou cole a URL), marque onde toca, ative e salve.');
     };
     function carregarPublisWebTV(config) {
       var lista = document.getElementById('publis-lista');
